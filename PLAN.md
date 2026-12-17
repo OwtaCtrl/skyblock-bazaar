@@ -1,6 +1,6 @@
 # Plan: SkyBlock trading assistant, version 2
 
-Status: agreed 2026-12-17. All open questions are settled. No code has been written against this plan yet.
+Status: agreed 2026-12-17. All open questions are settled. Phases 0 to 3 are built; phase 4 (strategies) is next.
 
 ## 1. Why a plan
 
@@ -221,7 +221,27 @@ Each phase ends with something usable.
      - Flip prices use the actual top of the book, which is conservative. The "realistic" top, after about 10 minutes of trading, only feeds the thin-top warning, and that warning needs more than one 0.1-coin price step.
      - Intraday windows end at the sample nearest their target time, within 2.5 minutes. Skytrack's spacing is 300 seconds, give or take about 20.
      - The exit floor is the larger of the after-tax value of the visible buy orders and the NPC price for the whole quantity. Both are lower bounds.
-3. **Workbook skeleton:** Settings with read-back, Today, Item and the Data tabs. Retire the hand-built workbooks, keeping them only as a layout reference.
+3. **Workbook skeleton:** Settings with read-back, Today, Item and the Data tabs. Retire the hand-built workbooks, keeping them only as a layout reference. *Done 2026-12-17:*
+   - `skyblock update`, or `update.bat` on Windows, does the following in order:
+     - Reads the Settings and the Item tab's inputs from the saved workbook.
+     - Fetches the data, then the 5-minute history for the watched items.
+     - Rebuilds `outputs/Skyblock.xlsx`, keeping the old copy as `Skyblock (previous).xlsx`, and opens it.
+     - A live run took 12 seconds, of which building the workbook took about 2.
+   - Tabs: Today, Item, Settings, Market, History, Recipes and About.
+     - Today comes first, so the workbook opens on the answer. Flip and Make will go after Item.
+     - About explains every data column, for people and for an AI.
+   - Only the Item tab has formulas: `INDEX`, `MATCH`, `IFERROR`, `ROUNDUP` and `NA`.
+     - A formula evaluator gave the same values as Python for a name, an ID, an unknown name and an item without history.
+     - The workbook hasn't been opened in LibreOffice yet. That check is for the Windows PC: the chart, especially gaps for days without data, and number formats.
+   - 133 offline tests. Twelve deliberately injected bugs were all caught.
+   - Decisions made while building:
+     - A Settings value that doesn't check out stays on the tab as typed. The default is used, and Today says so.
+     - `update` refuses to write while a LibreOffice or Excel lock file exists, or while Windows holds the file. It also refuses to overwrite a workbook it can't read.
+     - **Watched items** on Settings replace `--skytrack` for daily use. The default list is Flawless and Perfect Jade, Sapphire, Amber, Amethyst, Topaz and Ruby.
+     - `check` reads Settings from the saved workbook.
+     - Market warnings and missing-data notes are kept apart. Otherwise the Market tab would say "No 5-minute history" on about 2,200 rows.
+     - `update` exits with an error only when the Bazaar, mayor, items or recipes fail. Skytrack problems show on Today, so an item Skytrack doesn't track can't stop the launcher every day.
+     - Minecraft's icon glyphs are removed from the mayor's perk text.
 4. **Strategies, one at a time:**
    1. Forge, the most concrete and already checked by you.
    2. Active flip.

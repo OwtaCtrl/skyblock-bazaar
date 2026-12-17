@@ -21,6 +21,9 @@ MAX_TIMESTAMP_MS = 253_402_300_799_000  # 9999-12-31
 NEAR_TOP = 0.01    # "within 1% of the best price": the competition for the #1 spot
 DEPTH_BAND = 0.05  # "within 5%": depth available for a larger exit
 FORMATTING = re.compile("§.")  # Minecraft colour and style codes
+# Icons from the game's resource pack, such as the Mining Fortune symbol. Other fonts show
+# them as empty boxes, and the text reads fine without them.
+GAME_ICONS = re.compile("[\ue000-\uf8ff]")
 
 # quick_status field -> column. The buy* fields describe the ask side.
 QUICK_STATUS = {
@@ -115,7 +118,7 @@ def parse_bazaar(payload):
 
 
 def clean_text(text):
-    return FORMATTING.sub("", text or "").strip()
+    return " ".join(GAME_ICONS.sub(" ", FORMATTING.sub("", text or "")).split())
 
 
 def parse_items(payload):

@@ -116,12 +116,18 @@ def skytrack_step(db, now_ms, fetch_json, force, product_id, **_):
 
 
 def collect(db, skytrack_items=(), force=False, now_ms=None,
-            fetch_json=http.fetch_json, fetch_bytes=http.fetch_bytes, sleep=time.sleep):
+            fetch_json=http.fetch_json, fetch_bytes=http.fetch_bytes, sleep=time.sleep,
+            core=True):
+    """Run each step and return one Result per step, in order.
+
+    core=False skips the Bazaar, mayor, items and recipes and fetches only
+    the Skytrack history.
+    """
     now_ms = now_ms if now_ms is not None else int(time.time() * 1000)
     context = {"now_ms": now_ms, "fetch_json": fetch_json, "fetch_bytes": fetch_bytes,
                "force": force}
     steps = [("Bazaar", bazaar_step, {}), ("Mayor", election_step, {}),
-             ("Items", items_step, {}), ("Recipes", recipes_step, {})]
+             ("Items", items_step, {}), ("Recipes", recipes_step, {})] if core else []
     for product_id in dict.fromkeys(item.strip().upper() for item in skytrack_items):
         steps.append((f"Skytrack {product_id}", skytrack_step, {"product_id": product_id}))
 

@@ -51,7 +51,7 @@ class FixtureProfileTest(unittest.TestCase):
                          (outbid(summary["bid"]), undercut(summary["ask"])))
         # The fixture holds the two completed days before capture.
         self.assertEqual(item.baseline7.days, 2)
-        self.assertIn("Only 2 of the last 7 days have price history.", item.flags)
+        self.assertIn("Only 2 of the last 7 days have price history.", item.data_notes)
         self.assertGreater(item.dense_days, 1.5)
         self.assertIsNotNone(item.bid_changes_per_hour)
 
@@ -76,8 +76,9 @@ class FixtureProfileTest(unittest.TestCase):
     def test_no_history_at_all(self):
         item = self.build("BOOSTER_COOKIE", 1)
         self.assertEqual(item.dense_days, 0)
-        self.assertTrue(any(flag.startswith("No price history") for flag in item.flags))
-        self.assertTrue(any(flag.startswith("No 5-minute history") for flag in item.flags))
+        self.assertTrue(any(note.startswith("No price history") for note in item.data_notes))
+        self.assertTrue(any(note.startswith("No 5-minute history") for note in item.data_notes))
+        self.assertEqual(item.flags, [])
 
 
 class FlagTest(unittest.TestCase):
@@ -99,12 +100,14 @@ class FlagTest(unittest.TestCase):
         store.save_samples(self.db, "TEST_ITEM", "hypixel", samples)
 
     def has(self, item, text):
-        return any(text in flag for flag in item.flags)
+        return any(text in note for note in item.warnings)
 
-    def test_a_calm_market_has_only_the_missing_history_flags(self):
+    def test_a_calm_market_has_no_market_warnings(self):
         self.add_history([100.0] * 10)
         item = self.build(book([(101.0, 500, 3)], [(99.0, 500, 3)]))
-        self.assertEqual([flag for flag in item.flags if "5-minute" not in flag], [])
+        self.assertEqual(item.flags, [])
+        self.assertEqual(item.data_notes,
+                         ["No 5-minute history, so competition and risk figures are missing."])
 
     def test_spike_and_dip(self):
         self.add_history([100.0] * 10)

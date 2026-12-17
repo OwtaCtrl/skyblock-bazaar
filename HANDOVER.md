@@ -4,13 +4,9 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Then `RE
 
 ## State
 
-- Phases 0, 1 and 2 are committed on `main`.
-- **Next: phase 3, the workbook.** One `.xlsx` for LibreOffice Calc, built by `skyblock update`:
-  - Settings tab, read back before each rebuild and written back unchanged.
-  - Today tab, Item tab, and the data tabs: Market, History, Recipes.
-  - Keep a backup of the previous file. Ask the user to close the workbook if it is locked.
-  - Use only features that also work in Sheets and Excel: `INDEX`/`MATCH` rather than `XLOOKUP`, no macros.
-  - `openpyxl` is already installed in `.venv`.
+- Phases 0, 1 and 2 are committed on `main`. Phase 3 (the workbook) is built and tested but **not committed**. Commit only when the user asks. See PLAN.md section 11 for what was done.
+- **Still to check on the Windows PC:** open `outputs\Skyblock.xlsx` in LibreOffice and look at the Item chart and the number formats. No LibreOffice on this Mac; the formulas were checked with the `formulas` package, installed temporarily and removed again.
+- **Next: phase 4, the strategies,** one at a time: Forge first (the Make tab), then active flip, patient flip and craft (the Flip tab). Each strategy returns rows with the shared columns from PLAN.md section 4. Insert the tabs after Item.
 
 ## Working rules (from the user)
 
@@ -38,14 +34,17 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Then `RE
 - `book`, `history`, `rules`, `market`, `profile`, `settings`, `fmt`: phase 2 calculations.
   - `profile.build()` is the per-item result for phases 3 and 4.
   - `check.py` renders it for the terminal.
-- `cli`: the `collect`, `check` and `status` commands.
+- `settings` holds the Settings tab's field list, `parse()` with validation and `DEFAULT_WATCHED`. `workbook` builds every tab from a `Report`, and `read_inputs()` reads the user's inputs back. `update` handles locks, read-back, fetching, building, saving with a backup, and opening the file.
+- `cli`: the `update`, `check`, `collect` and `status` commands. `update.bat` is the Windows launcher, kept with CRLF line endings by `.gitattributes`.
+- The workbook goes to `outputs/Skyblock.xlsx`, which git ignores.
 - v1 (`bazaar.py`, `session_plan.py`, `bazaar.sqlite3`) is untouched until phase 4 replaces it.
 
 ## Testing
 
 - Run `.venv/bin/python -m unittest discover -s tests`. The tests are offline.
 - `tests/support.py` holds `FakeNet` and `neu_zip`. Fixtures are refreshed with `tests/make_fixtures.py`.
-- After each phase, the practice has been to inject bugs on purpose and confirm the tests fail. Test modules bind imports when first loaded, so inject bugs into fresh processes only.
+- After each phase, the practice has been to inject bugs on purpose and confirm the tests fail. Test modules bind imports when first loaded, so inject bugs into fresh processes only. Copying `skyblock/` and `tests/` to a temporary folder for each bug works well.
+- Tests must stay offline. Default arguments bind at import, so don't default a parameter to `http.fetch_json`. Look it up at call time, as `update.run` does, or a patch won't reach it.
 
 ## Findings worth remembering
 

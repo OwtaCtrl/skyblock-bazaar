@@ -77,16 +77,19 @@ class CheckCliTest(unittest.TestCase):
         net = FakeNet()
         real_run = check.run
 
-        def offline_run(db, text, quantity, offline=False):
-            return real_run(db, text, quantity, offline=offline, fetch_json=net.fetch_json)
+        def offline_run(db, text, quantity, offline=False, settings=None):
+            return real_run(db, text, quantity, offline=offline, settings=settings,
+                            fetch_json=net.fetch_json)
 
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(cli.checker, "run", offline_run):
             path = str(Path(folder) / "test.sqlite3")
+            no_workbook = ["--workbook", str(Path(folder) / "none.xlsx")]
             output, errors = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
-                code = cli.main(["--db", path, "check", "perfect", "ruby", "gem", "-q", "7"])
-                missing = cli.main(["--db", path, "check", "ruby"])
+                code = cli.main(["--db", path, "check", "perfect", "ruby", "gem", "-q", "7",
+                                 *no_workbook])
+                missing = cli.main(["--db", path, "check", "ruby", *no_workbook])
         self.assertEqual(code, 0, errors.getvalue())
         # A fresh database has no item names yet, so the ID stands in for the name.
         self.assertIn("(PERFECT_RUBY_GEM), quantity 7", output.getvalue())

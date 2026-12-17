@@ -126,6 +126,6 @@ def render(item, settings=Settings()):
     if lines[-1] == "Risk":
         lines.append("  Needs both a buy order and a sell offer in the book.")
 
-    if item.flags:
-        lines += ["", "Warnings"] + [f"  - {flag}" for flag in item.flags]
+    if item.warnings:
+        lines += ["", "Warnings"] + [f"  - {note}" for note in item.warnings]
     return lines

@@ -67,7 +67,13 @@ class Profile:
     forge_base_hours: float | None = None   # None when the Forge doesn't make this item
     forge_hours: float | None = None        # with Quick Forge and the mayor's perk
     mayor_forge_reduction: float = 0.0
-    flags: list = field(default_factory=list)
+    days: dict = field(default_factory=dict)        # {UTC date: history.Day}
+    flags: list = field(default_factory=list)       # warnings about the market itself
+    data_notes: list = field(default_factory=list)  # warnings about missing or old data
+
+    @property
+    def warnings(self):
+        return self.flags + self.data_notes
 
     @property
     def mid(self):
@@ -151,12 +157,14 @@ def build(db, book, product_id, quantity, settings=Settings(), live=False, now_m
         profile.forge_base_hours = base_seconds / 3600
         profile.forge_hours = forge_hours(base_seconds, settings.quick_forge,
                                           profile.mayor_forge_reduction)
-    profile.flags = flags(profile, settings, now_ms)
+    profile.days = days
+    profile.flags = flags(profile, settings)
+    profile.data_notes = data_notes(profile, now_ms)
     return profile
 
 
-def flags(profile, settings, now_ms=None):
-    """Plain-language warnings, most important first."""
+def flags(profile, settings):
+    """Plain-language warnings about the market, most important first."""
     notes = []
     if profile.ask is None:
         notes.append("No sell offers: there is nothing to buy right now.")
@@ -166,7 +174,7 @@ def flags(profile, settings, now_ms=None):
         notes.append("Outbidding the top bid and undercutting the top ask loses money after tax.")
 
     deviation, sigmas = profile.deviation, profile.sigmas
-    if deviation is not None and sigmas is not None and abs(deviation) * 100 >= settings.spike_min_pct \
+    if deviation is not None and sigmas is not None and abs(deviation) >= settings.spike_min_move \
             and abs(sigmas) >= settings.spike_sigmas:
         kind = "spike" if deviation > 0 else "dip"
         notes.append(f"Price {kind}: the midpoint is {pct(deviation)} against the 7-day level, "
@@ -186,15 +194,6 @@ def flags(profile, settings, now_ms=None):
                      f"{coins(profile.bid)}. About {settings.thin_top_minutes:g} minutes of instant "
                      f"sells would drop the highest order to {coins(profile.realistic_bid)}.")
 
-    days = profile.baseline7.days
-    if days == 0:
-        notes.append("No price history before today. Daily runs of `skyblock collect` build it, "
-                     "and `--skytrack` backfills about 35 days.")
-    elif days < 7:
-        notes.append(f"Only {days} of the last 7 days have price history.")
-    if profile.dense_days < 1:
-        notes.append("No 5-minute history, so competition and risk figures are missing.")
-
     quantity = profile.quantity
     if profile.ask and not profile.buy_now.complete:
         notes.append(f"Visible sell offers hold only {profile.buy_now.units:,} units. Buying "
@@ -211,8 +210,22 @@ def flags(profile, settings, now_ms=None):
     if profile.flip and quantity * profile.flip.sell_price > settings.sell_offer_cap_coins:
         notes.append(f"Listing {quantity:,} would pass the {coins(settings.sell_offer_cap_coins)} "
                      f"limit on coins in sell offers at once.")
+    return notes
+
+
+def data_notes(profile, now_ms=None):
+    """Warnings about missing or old data, which make other figures less certain."""
+    notes = []
     if not profile.live and now_ms is not None:
         old_ms = now_ms - profile.book.snapshot_ms
         if old_ms > 2 * HOUR_MS:
             notes.append(f"Prices are {age(old_ms)} old.")
+    days = profile.baseline7.days
+    if days == 0:
+        notes.append("No price history before today. Each daily run adds a day, and watching "
+                     "the item (Settings tab, or `check`) backfills about 35 days from Skytrack.")
+    elif days < 7:
+        notes.append(f"Only {days} of the last 7 days have price history.")
+    if profile.dense_days < 1:
+        notes.append("No 5-minute history, so competition and risk figures are missing.")
     return notes

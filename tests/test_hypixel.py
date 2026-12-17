@@ -116,12 +116,12 @@ class ParseElectionTest(unittest.TestCase):
 
     def test_election_in_progress_and_no_minister(self):
         payload = {"success": True,
-                   "mayor": {"name": "Diana", "perks": [{"name": "P", "description": "§aD"}],
+                   "mayor": {"name": "Diana", "perks": [{"name": "P", "description": "§aD +5\ue053 Fortune"}],
                              "election": {"year": 400}},
                    "current": {"year": 401, "candidates": [{"name": "Cole", "votes": 7}]}}
         election = parse_election(payload)
         self.assertEqual(election["minister"], None)
-        self.assertEqual(election["perks"], [{"holder": "mayor", "name": "P", "description": "D"}])
+        self.assertEqual(election["perks"], [{"holder": "mayor", "name": "P", "description": "D +5 Fortune"}])
         self.assertEqual(election["current_election"],
                          {"year": 401, "candidates": [{"name": "Cole", "votes": 7}]})
         self.assertEqual(election["year"], 400)

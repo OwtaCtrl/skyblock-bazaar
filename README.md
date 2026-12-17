@@ -1,54 +1,78 @@
-# SkyBlock Bazaar tracker
+# SkyBlock Bazaar assistant
 
-This local tracker saves one row per Bazaar product per UTC day in `bazaar.sqlite3`. Each collection uses one request for the full Bazaar.
+A local tool for deciding what to trade on the Hypixel SkyBlock Bazaar. It fetches prices and recipes, keeps price history in `skyblock.sqlite3`, and builds one workbook to read before playing. It only gives advice and never acts in the game. The design and build order are in [PLAN.md](PLAN.md).
 
-## Excel workbook
+## Setup
 
-Open [SkyBlock Bazaar and Forge – Settings](outputs/first-market-workbook/SkyBlock%20Bazaar%20and%20Forge%20-%20Settings.xlsx). The workbook opens on **Settings**, where all yellow inputs are grouped. Use that tab to change the sales tax, Forge reduction and idle time, gemstone batch and handling limits, timed buy orders, and flip assumptions.
+Everything installs into a virtual environment inside the project folder. Nothing goes into the global Python. The only third-party package is `openpyxl`, for writing the workbook.
 
-| Tab | What it shows |
-|---|---|
-| **Forge** | Eleven Bazaar-priced recipes and six Perfect gemstones compared by after-tax coins per Forge-slot hour. Compare instant trades, buy orders paired with sell offers, or instant purchases followed by sell offers. Perfect gemstones also show the rate at the three-day average resale price. Check the listed unlocks. Slot hours include the idle allowance and exclude Bazaar wait and hands-on crafting time. |
-| **Gemstones** | Jade, Sapphire, Amber, Amethyst, Topaz, and Ruby as a reference. Compare the four material tiers using visible order-book depth, estimated wait, and manual batch limits. Enter a timed purchase on Settings to calibrate a tier's wait to your own pace. The required crystal is assumed available for each Forge job. Resale shows the snapshot price and the average from the previous three completed UTC days. |
-| **Flip Plan** | A saved four-hour portfolio, a book-combining benchmark with separate hands-on and elapsed times, and editable fill scenarios for Divan’s Powder Coating and End Stone Idol. The scenarios start at 20% buy and 20% sell for active trading, and 50% buy and 20% sell for priority sourcing. |
+On Windows:
 
-The workbook recalculates settings against embedded data from **December 14, 2026**. **Market** shows the quote timestamp and the source data. The four-hour portfolio is a saved example. Use the CLI to recalculate a session allocation from fresh quotes. The project currently exports CSV from the CLI, and the full workbook was assembled separately.
+```bat
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+```
 
-## Local environment
-
-The project is being rebuilt according to [PLAN.md](PLAN.md). The commands below are version 1 and keep working until each part is replaced.
-
-`pyproject.toml` declares Python 3.11 or newer and the third-party packages, currently only `openpyxl` for writing spreadsheets. Everything installs into a virtual environment inside the checkout. Nothing goes into the global Python.
+On macOS or Linux:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e .
-.venv/bin/python bazaar.py collect
-.venv/bin/python bazaar.py rank --budget 5000000
-.venv/bin/python bazaar.py rank --budget 5000000 --live --allow-short-history
 ```
 
-On Windows, create the environment with `py -3 -m venv .venv` and run the commands with `.\.venv\Scripts\python.exe`.
+Git ignores the environment, the databases and `outputs/`. To move the saved history to another computer, copy `skyblock.sqlite3` into the new checkout.
 
-Create a fresh environment after cloning the private repository on another computer. Git ignores the virtual environment and local database. To bring the saved history with you, copy `bazaar.sqlite3` into the new checkout after collection finishes.
+## Daily use
 
-`collect` runs on demand and saves the latest Hypixel snapshot for its UTC date. Rerunning it with an older or identical snapshot leaves the stored data intact. Use `collect --input snapshot.json` to import a saved Hypixel API response. `rank --live` uses current quotes for the ranking without writing them to daily history. Use the global `--db PATH` before the subcommand to select another database.
+1. **Before playing:** double-click `update.bat`. It fetches prices, rebuilds `outputs\Skyblock.xlsx` and opens it. The previous workbook is kept as `Skyblock (previous).xlsx`. If anything failed, the window stays open so you can read why. To create a desktop shortcut, right-click `update.bat`, choose *Show more options*, then *Create shortcut*, and move the shortcut to the desktop.
+2. **Before placing an order:** check one item against live prices, for example `.venv\Scripts\skyblock.exe check perfect ruby -q 7`.
 
-Rankings are CSV on standard output, with status and snapshot age on standard error. Redirect the CSV to a file when you want to open it in Excel. In a single-flip ranking, the budget applies to each candidate individually. Adjust the defaults with `--tax-pct`, `--max-daily-share-pct`, and `--max-entry-premium-pct`.
+`update` reads your Settings from the saved workbook before rebuilding it. If the workbook is open in LibreOffice, `update` stops and asks you to save and close it. Unsaved edits can't be read.
 
-## Version 2 data collection
+From a terminal, the same command is `.venv\Scripts\skyblock.exe update` (`.venv/bin/skyblock update` on macOS). Options:
+- `--offline` rebuilds from stored data without any network requests.
+- `--no-open` doesn't open the workbook afterwards.
+- `--force` refetches items, recipes and history even if they are fresh.
+- `--workbook PATH` builds a different file.
 
-Version 2 lives in the `skyblock` package and writes to `skyblock.sqlite3`. The version 1 commands and `bazaar.sqlite3` are untouched.
+## The workbook
 
-```sh
-.venv/bin/skyblock collect
-.venv/bin/skyblock collect --skytrack PERFECT_RUBY_GEM DIVAN_POWDER_COATING
-.venv/bin/skyblock status
-```
+The workbook is built for LibreOffice Calc. It also opens in Google Sheets and Excel. Every figure is calculated in Python and written as a value. The only formulas are lookups on the Item tab.
 
-On Windows the command is `.venv\Scripts\skyblock.exe`.
+| Tab | What it shows |
+|---|---|
+| **Today** | Warnings, the mayor with the Forge times that apply now, your watched items against their 3-day and 7-day levels, and when each data source was last fetched |
+| **Item** | Type an item name or product ID in the yellow cell, and a quantity below it. Shows prices, flow and best-case fill times for that quantity, competition, the flip at #1 and a 30-day chart |
+| **Settings** | Your assumptions, such as tax, order slots and Quick Forge, and your watched items. Edit the yellow cells |
+| **Market** | One row per Bazaar product with every figure above. A clean table to give an AI for one-off questions |
+| **History** | Daily median offer and order per product over the history window |
+| **Recipes** | Every Forge and crafting recipe from NEU, one row per input, with Bazaar prices for inputs and outputs |
+| **About** | What every column on the data tabs means |
 
-Each `collect` run takes a few seconds and handles each source separately, so one failure doesn't stop the rest:
+**Settings:**
+- `update` keeps the Settings tab exactly as you left it.
+- A value that doesn't make sense, such as text where a number belongs, stays as you typed it. The default is used until you fix it, and Today says so.
+- **Watched items** get about 35 days of 5-minute history from Skytrack. Competition and risk figures need that history. Each item adds about a second to `update`. The list starts with Flawless and Perfect Jade, Sapphire, Amber, Amethyst, Topaz and Ruby.
+
+**Item tab:**
+- Names must match the Market tab. Capitals don't matter.
+- The best-case times assume you hold #1 and take every instant trade on your side. They are lower bounds.
+- For an exact fill price at your quantity, use `check`.
+
+Times on Today are your computer's local time. History days are UTC days.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `skyblock update` | Fetch, rebuild the workbook and open it |
+| `skyblock check ITEM [-q N] [--offline]` | The full picture for one item at live prices, using the workbook's Settings |
+| `skyblock collect [--skytrack IDS] [--force]` | Fetch and store data without building the workbook |
+| `skyblock status` | What the database holds |
+
+Put the global `--db PATH` before the command to use another database.
+
+Each fetch handles every source separately, so one failure doesn't stop the rest:
 
 | Source | Fetched | Stored |
 |---|---|---|
@@ -56,14 +80,7 @@ Each `collect` run takes a few seconds and handles each source separately, so on
 | Hypixel election | Every run | Mayor, minister, perks and any election in progress |
 | Hypixel items | When older than 20 hours | Names, tiers and NPC sell prices |
 | NEU recipes | Checked when older than 20 hours. Downloaded (about 23 MB) only when the repository changed | Forge recipes with base durations, and crafting recipes, with IDs converted to Hypixel's form (`INK_SACK-3` becomes `INK_SACK:3`) |
-| Skytrack | Only for items named with `--skytrack`, when older than 20 hours | About 35 days of 5-minute ask and bid quotes |
-
-Before placing an order, check one item against live prices:
-
-```sh
-.venv/bin/skyblock check perfect ruby -q 7
-.venv/bin/skyblock check DIVAN_POWDER_COATING --offline
-```
+| Skytrack | Watched items, items you `check`, and items named with `--skytrack`, when older than 20 hours | About 35 days of 5-minute ask and bid quotes |
 
 `check` accepts a product ID or a name, in full or in part. It prints:
 - Prices: buy-now and sell-now costs for your quantity, and the flip at the #1 spots after tax.
@@ -72,9 +89,9 @@ Before placing an order, check one item against live prices:
 - Risk: the price fall that erases the profit and how often that happened, the exit floor including the NPC sell price, and the item's Forge time with Quick Forge and the current mayor.
 - Warnings: price spikes or dips, thin listings at the top of the book, missing history, and order-size limits.
 
-Live prices from `check` aren't stored, but the item's Skytrack history is fetched once its stored copy is 20 hours old. The assumptions, such as your 1.125% tax, 21 order slots and 30% Quick Forge, are defaults in `skyblock/settings.py` until the workbook's Settings tab exists.
+Live prices from `check` aren't stored, but the item's Skytrack history is fetched once its stored copy is 20 hours old.
 
-`--force` refetches everything. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
+`update` exits with an error when the Bazaar, mayor, items or recipes couldn't be fetched, and still builds the workbook from stored data. Skytrack problems only show on Today, because an item Skytrack doesn't track would otherwise stop the launcher every day. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
 
 ## Tests
 
@@ -82,15 +99,31 @@ Live prices from `check` aren't stored, but the item's Skytrack history is fetch
 .venv/bin/python -m unittest discover -s tests
 ```
 
-The tests run offline against saved API responses in `tests/fixtures`, using a fake network for the collector. They cover version 1's snapshot storage and statistics, and version 2's parsers, storage, collector and command line. To refresh the fixtures from the live APIs, run `.venv/bin/python tests/make_fixtures.py`. Tests that check specific values may need updating afterwards.
+The tests run offline against saved API responses in `tests/fixtures`, using a fake network. They cover the parsers, storage, collector, calculations, settings, workbook and command line, plus version 1's snapshot storage and statistics. To refresh the fixtures from the live APIs, run `.venv/bin/python tests/make_fixtures.py`. Tests that check specific values may need updating afterwards.
 
-## How the ranking works
+## Version 1
+
+Version 1 (`bazaar.py`, `session_plan.py` and `bazaar.sqlite3`) still works until phase 4 of the plan replaces it. Its hand-built workbooks in `outputs/first-market-workbook` are retired and kept only as a layout reference.
+
+### Commands
+
+```sh
+.venv/bin/python bazaar.py collect
+.venv/bin/python bazaar.py rank --budget 5000000
+.venv/bin/python bazaar.py rank --budget 5000000 --live --allow-short-history
+```
+
+`collect` saves the latest Hypixel snapshot for its UTC date. Rerunning it with an older or identical snapshot leaves the stored data intact. Use `collect --input snapshot.json` to import a saved Hypixel API response. `rank --live` uses current quotes for the ranking without writing them to daily history. Use the global `--db PATH` before the subcommand to select another database.
+
+Rankings are CSV on standard output, with status and snapshot age on standard error. In a single-flip ranking, the budget applies to each candidate individually. Adjust the defaults with `--tax-pct`, `--max-daily-share-pct`, and `--max-entry-premium-pct`.
+
+### How the ranking works
 
 - The buy-order price improves the best bid by 0.1 coins. The sell-offer price undercuts the best ask by 0.1 coins. Estimated profit assumes both orders fill at those prices and deducts the configured sales tax.
 - Position size is capped by the budget and by 1% of the slower side’s rolling seven-day activity divided by seven. This is a sizing heuristic. It does not predict fill time.
 - The default screen uses seven prior UTC days with both quotes available. Entry can be at most 5% above the mean instant-sell quote, and the trade must still be profitable after tax if the exit falls to the mean instant-buy quote. `--allow-short-history` uses whatever paired history is available and reports the number of days in each row. With zero days, the price screen uses only the current book.
 
-## Planning flips for a session
+### Planning flips for a session
 
 ```sh
 .venv/bin/python bazaar.py rank --budget 40000000 --session-minutes 240 --check-minutes 30 --order-slots 4 --max-actions 18
@@ -115,7 +148,7 @@ For a one-position priority-buy example, run the session planner against the sav
 
 The planned **patient-flip** view would cover high-value, low-volume positions held beyond a session. The current session planner requires at least one full buy-and-sell cycle to fit its horizon at the assumed fill rate. Estimating coins per active minute for patient orders still needs a journal of actual fills, checks, reprices, and canceled or expired orders.
 
-## Item price history and volatility
+### Item price history and volatility
 
 ```sh
 .venv/bin/python bazaar.py history ENCHANTED_DIAMOND
@@ -134,7 +167,7 @@ For shorter timescales, the `intraday` command counts how often prices change by
 
 The command uses recent Skytrack quotes and reports the share of comparable intervals that meet the threshold, the counts of rises and drops, and the median absolute move. It compares the last valid quote in consecutive UTC intervals and skips intervals without a comparable pair. The summary reports coverage, which matters when using intervals as short as the source's sampling cadence. The CSV includes the actual elapsed time between the compared quotes. A move that reverses between the selected quotes can go uncounted. No prices are written to the local database.
 
-## Database
+### Database
 
 The `bazaar_daily` table is keyed by `day_utc` and `product_id`. It stores Hypixel’s timestamp, the best instant-buy and instant-sell quotes and their visible quantities, and the rolling seven-day activity on each side. Missing quotes are SQL `NULL` with zero quantity. The weekly volume fields are overlapping windows, so use the latest value for each side instead of summing them across days.
 
@@ -146,7 +179,7 @@ WHERE product_id = 'FLAWLESS_RUBY_GEM'
 ORDER BY day_utc DESC;
 ```
 
-## Inventory and handling constraints
+### Inventory and handling constraints
 
 Future flip, crafting, and Forge analyses should account for inventory handling at each step where the player moves items. The effective batch size depends on the item's stack size, the player's free inventory slots and available sack capacity, and whether the action can use the sack directly. Use that batch size to estimate manual transfers and active handling time alongside coin cost and market wait. A route that exceeds the player's handling budget can then be excluded even if its Bazaar prices look cheaper.
 

@@ -1,4 +1,4 @@
-"""Command line for version 2: skyblock collect | check | status"""
+"""Command line for version 2: skyblock update | check | collect | status"""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ from pathlib import Path
 from . import check as checker
 from . import collect as collector
 from . import market, store
+from . import update as updater
 
 
 def run_collect(db, args):
@@ -22,15 +23,34 @@ def run_collect(db, args):
     return 0 if results[0].ok else 1
 
 
+def run_update(db, args):
+    try:
+        results = updater.run(db, args.workbook, offline=args.offline, force=args.force)
+    except updater.WorkbookLocked as error:
+        print(error, file=sys.stderr)
+        return 1
+    if not args.no_open:
+        updater.open_file(args.workbook)
+    # The workbook is built from stored data even when a source fails, but the
+    # failure should stay visible: the Windows launcher pauses on a non-zero exit.
+    # Skytrack problems only show on Today, or an item it doesn't track would
+    # stop the launcher every day.
+    core = [result for result in results if not result.source.startswith("Skytrack")]
+    return 0 if all(result.ok for result in core) else 1
+
+
 def run_check(db, args):
     try:
-        item, notes = checker.run(db, " ".join(args.item), args.quantity, offline=args.offline)
+        settings, notes = updater.saved_settings(args.workbook)
+        item, more = checker.run(db, " ".join(args.item), args.quantity, offline=args.offline,
+                                 settings=settings)
+        notes += more
     except market.UnknownProduct as error:
         print(error, file=sys.stderr)
         return 1
     for note in notes:
         print(note, file=sys.stderr)
-    print("\n".join(checker.render(item)))
+    print("\n".join(checker.render(item, settings)))
     return 0
 
 
@@ -77,6 +97,16 @@ def main(argv=None):
                         help="SQLite file (default: skyblock.sqlite3 in the project folder)")
     commands = parser.add_subparsers(dest="command", required=True)
 
+    update = commands.add_parser("update", help="fetch data, rebuild the workbook and open it")
+    update.add_argument("--workbook", type=Path, default=updater.DEFAULT_PATH,
+                        help="the workbook to rebuild (default: outputs/Skyblock.xlsx)")
+    update.add_argument("--offline", action="store_true",
+                        help="rebuild from stored data without any network requests")
+    update.add_argument("--force", action="store_true",
+                        help="refetch items, recipes and history even if they are fresh")
+    update.add_argument("--no-open", action="store_true", help="don't open the workbook afterwards")
+    update.set_defaults(run=run_update)
+
     collect = commands.add_parser("collect", help="fetch prices, items, mayor and recipes")
     collect.add_argument("--skytrack", nargs="+", default=[], metavar="PRODUCT_ID",
                          help="also fetch about 35 days of 5-minute price history for these items")
@@ -89,6 +119,8 @@ def main(argv=None):
     check.add_argument("-q", "--quantity", type=int, default=1, help="units you plan to trade")
     check.add_argument("--offline", action="store_true",
                        help="use the newest stored snapshot and skip all network requests")
+    check.add_argument("--workbook", type=Path, default=updater.DEFAULT_PATH,
+                       help="read Settings from this workbook (default: outputs/Skyblock.xlsx)")
     check.set_defaults(run=run_check)
 
     status = commands.add_parser("status", help="show what the database holds")
