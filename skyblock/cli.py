@@ -1,0 +1,83 @@
+"""Command line for version 2: skyblock collect | skyblock status"""
+
+import argparse
+import json
+import sys
+import time
+from contextlib import closing
+from pathlib import Path
+
+from . import collect as collector
+from . import store
+
+
+def run_collect(db, args):
+    results = collector.collect(db, skytrack_items=args.skytrack, force=args.force)
+    width = max(len(result.source) for result in results)
+    for result in results:
+        prefix = "" if result.ok else "FAILED: "
+        print(f"{result.source:<{width}}  {prefix}{result.message}")
+    # Everything else can run from stored data, but a run without fresh prices is a failure.
+    return 0 if results[0].ok else 1
+
+
+def run_status(db, args):
+    now_ms = int(time.time() * 1000)
+    print(f"Database: {args.db}")
+
+    count, first, last = db.execute(
+        "SELECT COUNT(*), MIN(snapshot_ms), MAX(snapshot_ms) FROM snapshots").fetchone()
+    if count:
+        products = db.execute("SELECT products FROM snapshots WHERE snapshot_ms = ?",
+                              (last,)).fetchone()[0]
+        depth = db.execute("SELECT COUNT(DISTINCT snapshot_ms) FROM book_levels").fetchone()[0]
+        print(f"Bazaar snapshots: {count:,}, {collector.utc(first)} to {collector.utc(last)} "
+              f"({collector.age(now_ms - last)} old). Latest: {products:,} products. "
+              f"Full depth kept for {depth} snapshot(s).")
+    else:
+        print("Bazaar snapshots: none yet. Run: skyblock collect")
+
+    for source, samples, products in db.execute(
+            """SELECT source, COUNT(*), COUNT(DISTINCT product_id)
+               FROM price_samples GROUP BY source ORDER BY source"""):
+        print(f"Price history ({source}): {samples:,} quotes for {products:,} products")
+
+    items, priced = db.execute(
+        "SELECT COUNT(*), COUNT(npc_sell_price) FROM items").fetchone()
+    print(f"Items: {items:,}, {priced:,} with an NPC sell price")
+    kinds = dict(db.execute("SELECT kind, COUNT(*) FROM recipes GROUP BY kind").fetchall())
+    print(f"Recipes: {kinds.get('forge', 0):,} Forge, {kinds.get('crafting', 0):,} crafting")
+
+    mayor = db.execute("SELECT * FROM mayors ORDER BY observed_ms DESC LIMIT 1").fetchone()
+    if mayor:
+        print(f"Mayor: {mayor['mayor']}"
+              + (f", minister {mayor['minister']}" if mayor["minister"] else "")
+              + f" (seen {collector.age(now_ms - mayor['observed_ms'])} ago)")
+        for perk in json.loads(mayor["perks"]):
+            print(f"  {perk['name']}: {perk['description']}")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="skyblock", description=__doc__)
+    parser.add_argument("--db", type=Path, default=store.DEFAULT_PATH,
+                        help="SQLite file (default: skyblock.sqlite3 in the project folder)")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    collect = commands.add_parser("collect", help="fetch prices, items, mayor and recipes")
+    collect.add_argument("--skytrack", nargs="+", default=[], metavar="PRODUCT_ID",
+                         help="also fetch about 35 days of 5-minute price history for these items")
+    collect.add_argument("--force", action="store_true",
+                         help="refetch items, recipes and history even if they are fresh")
+    collect.set_defaults(run=run_collect)
+
+    status = commands.add_parser("status", help="show what the database holds")
+    status.set_defaults(run=run_status)
+
+    args = parser.parse_args(argv)
+    try:
+        with closing(store.connect(args.db)) as db:
+            return args.run(db, args)
+    except (OSError, RuntimeError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1

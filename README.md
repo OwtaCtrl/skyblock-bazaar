@@ -36,13 +36,37 @@ Create a fresh environment after cloning the private repository on another compu
 
 Rankings are CSV on standard output, with status and snapshot age on standard error. Redirect the CSV to a file when you want to open it in Excel. In a single-flip ranking, the budget applies to each candidate individually. Adjust the defaults with `--tax-pct`, `--max-daily-share-pct`, and `--max-entry-premium-pct`.
 
+## Version 2 data collection
+
+Version 2 lives in the `skyblock` package and writes to `skyblock.sqlite3`. The version 1 commands and `bazaar.sqlite3` are untouched.
+
+```sh
+.venv/bin/skyblock collect
+.venv/bin/skyblock collect --skytrack PERFECT_RUBY_GEM DIVAN_POWDER_COATING
+.venv/bin/skyblock status
+```
+
+On Windows the command is `.venv\Scripts\skyblock.exe`.
+
+Each `collect` run takes a few seconds and handles each source separately, so one failure doesn't stop the rest:
+
+| Source | Fetched | Stored |
+|---|---|---|
+| Hypixel Bazaar | Every run | Per-product summary of each snapshot, kept permanently: best ask and bid, units and orders at the top, within 1% and within 5%, side totals and 7-day volumes. Full depth (up to 30 levels per side) for the last 7 days |
+| Hypixel election | Every run | Mayor, minister, perks and any election in progress |
+| Hypixel items | When older than 20 hours | Names, tiers and NPC sell prices |
+| NEU recipes | Checked when older than 20 hours. Downloaded (about 23 MB) only when the repository changed | Forge recipes with base durations, and crafting recipes, with IDs converted to Hypixel's form (`INK_SACK-3` becomes `INK_SACK:3`) |
+| Skytrack | Only for items named with `--skytrack`, when older than 20 hours | About 35 days of 5-minute ask and bid quotes |
+
+`--force` refetches everything. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
+
 ## Tests
 
 ```sh
 .venv/bin/python -m unittest discover -s tests
 ```
 
-The tests run offline against saved API responses in `tests/fixtures`. They cover snapshot parsing and storage, the daily and intraday statistics, and the formats of the Hypixel, NEU and Skytrack data. To refresh the fixtures from the live APIs, run `.venv/bin/python tests/make_fixtures.py`. Tests that check specific values may need updating afterwards.
+The tests run offline against saved API responses in `tests/fixtures`, using a fake network for the collector. They cover version 1's snapshot storage and statistics, and version 2's parsers, storage, collector and command line. To refresh the fixtures from the live APIs, run `.venv/bin/python tests/make_fixtures.py`. Tests that check specific values may need updating afterwards.
 
 ## How the ranking works
 

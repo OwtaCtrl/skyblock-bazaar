@@ -1,6 +1,6 @@
 {
- "captured_utc": "2026-12-17T13:21:40+00:00",
- "bazaar_last_updated_ms": 1797513686436,
+ "captured_utc": "2026-12-17T13:37:05+00:00",
+ "bazaar_last_updated_ms": 1797514606467,
  "products": {
   "ENCHANTED_DIAMOND": "liquid market, Skytrack sample",
   "ENCHANTED_DIAMOND_BLOCK": "Forge input for Refined Diamond",
@@ -17,13 +17,16 @@
   "BOOSTER_COOKIE": "very liquid reference item",
   "SLIMERALD": "no buy orders at capture time",
   "SOLAR_PANEL": "no sell offers at capture time",
-  "ENCHANTMENT_CAYENNE_1": "empty order book at capture time"
+  "ENCHANTMENT_CAYENNE_1": "empty order book at capture time",
+  "INK_SACK:3": "Bazaar ID with a damage value (NEU writes INK_SACK-3)"
  },
  "neu_items": [
   "REFINED_DIAMOND",
   "PERFECT_RUBY_GEM",
   "DIVAN_DRILL",
-  "ENCHANTED_DIAMOND_BLOCK"
+  "ENCHANTED_DIAMOND_BLOCK",
+  "ENCHANTED_COCOA",
+  "DIAMOND"
  ],
  "skytrack": {
   "item": "enchanted-diamond",

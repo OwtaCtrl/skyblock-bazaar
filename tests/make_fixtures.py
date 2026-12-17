@@ -39,6 +39,7 @@ PRODUCTS = {
     "SLIMERALD": "no buy orders at capture time",
     "SOLAR_PANEL": "no sell offers at capture time",
     "ENCHANTMENT_CAYENNE_1": "empty order book at capture time",
+    "INK_SACK:3": "Bazaar ID with a damage value (NEU writes INK_SACK-3)",
 }
 
 # Recipe files covering each recipe shape the plan relies on.
@@ -47,6 +48,8 @@ NEU_ITEMS = [
     "PERFECT_RUBY_GEM",      # Forge recipe with a crystal input
     "DIVAN_DRILL",           # Forge recipe whose output is not on the Bazaar
     "ENCHANTED_DIAMOND_BLOCK",  # crafting-table recipe
+    "ENCHANTED_COCOA",       # older top-level grid with a damage-value input
+    "DIAMOND",               # older top-level grid with an output count of 9
 ]
 
 SKYTRACK_ITEM = "enchanted-diamond"

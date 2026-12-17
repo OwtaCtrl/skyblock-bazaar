@@ -62,6 +62,22 @@
    "id": "ENCHANTED_DIAMOND_BLOCK"
   },
   {
+   "material": "INK_SACK",
+   "durability": 3,
+   "name": "Cocoa Beans",
+   "npc_sell_price": 1,
+   "experience": {
+    "alchemy": {
+     "INGREDIENT_BREW": 5.0
+    },
+    "farming": {
+     "MINION_STORAGE": 0.2,
+     "BREAK_BLOCK": 4.0
+    }
+   },
+   "id": "INK_SACK:3"
+  },
+  {
    "material": "DAYLIGHT_DETECTOR",
    "name": "Solar Panel",
    "glowing": true,

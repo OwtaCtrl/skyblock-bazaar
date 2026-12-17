@@ -11,6 +11,10 @@ dependencies = [
 requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
+[project.scripts]
+skyblock = "skyblock.cli:main"
+
 [tool.setuptools]
-# Flat layout for now. The plan's later phases may move the code into a package.
+# Version 2 lives in the skyblock package. The v1 modules stay until replaced.
+packages = ["skyblock"]
 py-modules = ["bazaar", "session_plan"]

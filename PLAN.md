@@ -204,7 +204,15 @@ Each phase ends with something usable.
    - Findings for phase 1:
      - NEU crafting recipes use a 3×3 grid of `ID:count` cells, and Forge inputs can include `SKYBLOCK_COIN`.
      - Some NPC sell prices look like placeholders (Slimerald: 1). Others are a real floor worth checking, such as Flawless Ruby at 1.536m.
-1. **Data:** collector v2 (depth, order counts, several snapshots a day), items, election, NEU recipes and Skytrack backfill.
+1. **Data:** collector v2 (depth, order counts, several snapshots a day), items, election, NEU recipes and Skytrack backfill. *Done 2026-12-17:*
+   - The `skyblock` package (`hypixel`, `neu`, `skytrack`, `store`, `collect`, `cli`) writes to `skyblock.sqlite3`. Run it with `skyblock collect` and `skyblock status`.
+   - 64 tests, all offline.
+   - A live run took about 8 seconds: 2,263 products, 5,960 items, 124 Forge and 2,760 crafting recipes, and 42 Forge recipes that can be priced from the Bazaar.
+   - Decisions made while building:
+     - Daily medians are calculated when needed in phase 2, not stored as a table.
+     - Full depth is kept for 7 days. Summaries are kept permanently.
+     - Skytrack history is fetched only for named items. Phase 3's Settings will hold that list.
+     - NEU's older top-level recipe grids (1,874 items) are read along with the `recipes` list.
 2. **Calculations:** the functions in section 7, with tests.
 3. **Workbook skeleton:** Settings with read-back, Today, Item and the Data tabs. Retire the hand-built workbooks, keeping them only as a layout reference.
 4. **Strategies, one at a time:**
