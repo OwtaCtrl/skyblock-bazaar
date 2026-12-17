@@ -1,0 +1,32 @@
+{
+ "captured_utc": "2026-12-17T13:21:40+00:00",
+ "bazaar_last_updated_ms": 1797513686436,
+ "products": {
+  "ENCHANTED_DIAMOND": "liquid market, Skytrack sample",
+  "ENCHANTED_DIAMOND_BLOCK": "Forge input for Refined Diamond",
+  "REFINED_DIAMOND": "Forge output that trades on the Bazaar",
+  "FLAWLESS_RUBY_GEM": "Forge input for Perfect Ruby",
+  "PERFECT_RUBY_GEM": "high-value Forge output",
+  "ROUGH_JADE_GEM": "cheapest gem tier, very high volume",
+  "DIVAN_POWDER_COATING": "high-value, low-volume patient flip",
+  "ENDSTONE_IDOL": "patient flip with a high NPC sell price",
+  "REVENANT_FRAGMENT": "thin ask side that inflated v1 rankings",
+  "SHARD_BILLYGOAT": "very wide quoted spread",
+  "ENCHANTMENT_ULTIMATE_WISDOM_1": "book combining input",
+  "ENCHANTMENT_ULTIMATE_WISDOM_5": "book combining output",
+  "BOOSTER_COOKIE": "very liquid reference item",
+  "SLIMERALD": "no buy orders at capture time",
+  "SOLAR_PANEL": "no sell offers at capture time",
+  "ENCHANTMENT_CAYENNE_1": "empty order book at capture time"
+ },
+ "neu_items": [
+  "REFINED_DIAMOND",
+  "PERFECT_RUBY_GEM",
+  "DIVAN_DRILL",
+  "ENCHANTED_DIAMOND_BLOCK"
+ ],
+ "skytrack": {
+  "item": "enchanted-diamond",
+  "completed_utc_days": 2
+ }
+}

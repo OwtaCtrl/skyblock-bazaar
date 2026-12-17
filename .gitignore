@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+*.egg-info/
+.DS_Store
+# Spreadsheet lock files (Excel and LibreOffice)
+~$*
+.~lock.*#
+# Hand-built v1 workbooks and generated reports stay local
+outputs/

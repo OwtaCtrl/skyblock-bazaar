@@ -1,0 +1,238 @@
+{
+ "success": true,
+ "lastUpdated": 1797380428119,
+ "items": [
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/collections/gemstone/ruby/perfect_ruby_gem",
+   "glowing": true,
+   "name": "Perfect Ruby Gemstone",
+   "tier": "LEGENDARY",
+   "id": "PERFECT_RUBY_GEM"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/collections/gemstone/ruby/flawless_ruby_gem",
+   "name": "Flawless Ruby Gemstone",
+   "tier": "EPIC",
+   "npc_sell_price": 1536000,
+   "id": "FLAWLESS_RUBY_GEM"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/collections/gemstone/jade/rough_jade_gem",
+   "name": "Rough Jade Gemstone",
+   "npc_sell_price": 4,
+   "id": "ROUGH_JADE_GEM"
+  },
+  {
+   "material": "SKULL_ITEM",
+   "durability": 3,
+   "skin": {
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTcwNjI5ODEzMDk3NCwKICAicHJvZmlsZUlkIiA6ICJjNTZlMjI0MmNiZWY0MWE2ODdlMzI2MGRjMGNmOTM2MSIsCiAgInByb2ZpbGVOYW1lIiA6ICJMSlI3MzEwMCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS80MWUwNjRhMGUzMmE4MDYxMTI2NzhkNzhiNTYxNTM3ZGZhNWNjYjY1YmE0M2NjYjhiYzNkZDdjNWU2NzY4NTNiIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=",
+    "signature": "boJbGdcjMo20iQ5mtaNj+sEw2ks2KpuTqdAddU9/L38/9Ey0q4JWWMq0RVLXWtEfbQayKQfUoPp0Aw6AJ7nYdAQW61Chuyh12ROUii2j1WFCOLQifnJboNCQ8Vd9B1md/HpHC70ps936GzIV+E9u1BGSiDOWzG/Y1ladjUjXNdPxsP1JL+Vw19udie5eBUjJxrr6LE3S0pvM6ws4xIYAhq1jExN4bnnf6VaYHzo1q5IG1wpentOXWmFlB8PxExZUDSG2v+YvIYHd/sb2NXtoFrTi4pSg+XbJpvJ1ZFbGb0XWPWki1WdUYrctx1mNeUREQI/Z6pGthTtmtb1AZy1i3XcLJW/XjeYFKRW+yyONApuByd5zUswvk/4+JZXUZb6+a5Yzktg7rPVfB2S0NWupYDidViZzoqgOwRQIs1DMKxgL8C5fpXWPuRAyiTrQhrkArphUZ+G61eNZE2MyybN1h5MiHhJpXPi4QVFwOQyD6ouvYTLBrgAR9KWO2V2HP3AgrSu8xFPNHOBI0w+frbalmonmdjo+tiZfsWSbTogea2TBCd6aD7qe3dFcgjKx3uImm6TVJAcsUI+KrxIE01qJhFVb0/wQ3/E6Z8T6gW4v0GJ9no9DK2LSCN29uwAEjK0lkm1PmiklafiisyvZvpC6RqBbP97mvwFLYdAaw6b+bZo="
+   },
+   "name": "Divan's Powder Coating",
+   "tier": "LEGENDARY",
+   "id": "DIVAN_POWDER_COATING"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/reforge_stones/slimerald",
+   "force_wipe_recomb": true,
+   "name": "Slimerald",
+   "category": "REFORGE_STONE",
+   "tier": "UNCOMMON",
+   "npc_sell_price": 1,
+   "id": "SLIMERALD"
+  },
+  {
+   "material": "DIAMOND_BLOCK",
+   "name": "Enchanted Diamond Block",
+   "glowing": true,
+   "tier": "RARE",
+   "npc_sell_price": 204800,
+   "can_place": false,
+   "category_display": "ORE",
+   "experience": {
+    "mining": {
+     "MINION_STORAGE": 10240.0
+    }
+   },
+   "id": "ENCHANTED_DIAMOND_BLOCK"
+  },
+  {
+   "material": "DAYLIGHT_DETECTOR",
+   "name": "Solar Panel",
+   "glowing": true,
+   "tier": "UNCOMMON",
+   "npc_sell_price": 10000,
+   "id": "SOLAR_PANEL"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/uncategorized/ruby_crystal",
+   "name": "Ruby Crystal",
+   "tier": "SPECIAL",
+   "museum": true,
+   "can_auction": false,
+   "can_trade": false,
+   "id": "RUBY_CRYSTAL"
+  },
+  {
+   "material": "DIAMOND_PICKAXE",
+   "item_model": "hypixel_skyblock:item/uncategorized/divans_drill",
+   "name": "Divan's Drill",
+   "glowing": true,
+   "category": "DRILL",
+   "tier": "MYTHIC",
+   "stats": {
+    "BREAKING_POWER": 10,
+    "DAMAGE": 75,
+    "MINING_FORTUNE": 150,
+    "MINING_SPEED": 1800
+   },
+   "requirements": [
+    {
+     "type": "HEART_OF_THE_MOUNTAIN",
+     "tier": 7
+    }
+   ],
+   "museum": true,
+   "gemstone_slots": [
+    {
+     "slot_type": "AMBER"
+    },
+    {
+     "slot_type": "AMBER"
+    },
+    {
+     "slot_type": "JADE",
+     "costs": [
+      {
+       "type": "COINS",
+       "coins": 50000
+      },
+      {
+       "type": "ITEM",
+       "item_id": "FINE_JADE_GEM",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "slot_type": "JADE",
+     "costs": [
+      {
+       "type": "COINS",
+       "coins": 100000
+      },
+      {
+       "type": "ITEM",
+       "item_id": "FINE_JADE_GEM",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "slot_type": "MINING",
+     "costs": [
+      {
+       "type": "COINS",
+       "coins": 250000
+      },
+      {
+       "type": "ITEM",
+       "item_id": "FLAWLESS_JADE_GEM",
+       "amount": 1
+      },
+      {
+       "type": "ITEM",
+       "item_id": "FLAWLESS_AMBER_GEM",
+       "amount": 1
+      },
+      {
+       "type": "ITEM",
+       "item_id": "FLAWLESS_TOPAZ_GEM",
+       "amount": 1
+      }
+     ]
+    }
+   ],
+   "museum_data": {
+    "donation_xp": 25,
+    "category": "MINING",
+    "game_stage": "MASTER"
+   },
+   "id": "DIVAN_DRILL"
+  },
+  {
+   "material": "COOKIE",
+   "name": "Booster Cookie",
+   "glowing": true,
+   "tier": "LEGENDARY",
+   "unstackable": true,
+   "has_uuid": true,
+   "can_auction": false,
+   "can_trade": false,
+   "id": "BOOSTER_COOKIE"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/uncategorized/refined_diamond",
+   "name": "Refined Diamond",
+   "tier": "EPIC",
+   "npc_sell_price": 4096,
+   "description": "%%gray%%Looking at it for too long may cause eye trauma.",
+   "id": "REFINED_DIAMOND"
+  },
+  {
+   "material": "DIAMOND",
+   "name": "Enchanted Diamond",
+   "glowing": true,
+   "tier": "UNCOMMON",
+   "npc_sell_price": 1280,
+   "category_display": "ORE",
+   "experience": {
+    "mining": {
+     "MINION_STORAGE": 64.0
+    }
+   },
+   "id": "ENCHANTED_DIAMOND"
+  },
+  {
+   "material": "SKULL_ITEM",
+   "durability": 3,
+   "skin": {
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc0NTg0NTcwNDk4NiwKICAicHJvZmlsZUlkIiA6ICIzY2I3YTA3YWY3ZjM0ZWZiYTlkNGI4ODQ3NDM4Mzc0ZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJkaXJtYXJrOTAiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzI0ZDQ2NDU5YjcwYjlhZDY0MTUwNmY5N2I4ZDkzMzQ5ZDg3MDVkMDkzNWViYmYxNjAxMmZhZDNhY2EzMmNiNCIsCiAgICAgICJtZXRhZGF0YSIgOiB7CiAgICAgICAgIm1vZGVsIiA6ICJzbGltIgogICAgICB9CiAgICB9CiAgfQp9",
+    "signature": "YAQzK1AkXqNV9K/L/yLuXJ0zkDpndrHsECChL5qb46Az4K+U17d6I4dlye/dP9LsaWosN+W4v3NfXgNeZznttPy8trdddYW7F1sMTUj3lM/uV6SN04pZeb+ZgX1zLcpebqCPd6D+LqB+rv4zX4Tp1dd+EnIuOyXHuT7r498wE0JuHcXjWcPm6co0vfJqqFRceOHGpnp+vjxISO93ff7rgVZkDnqIja/yDFF+Flhk8wtjn1mi6lEUs+M2GSbcoYSVtjKADNdoaNXyDH3Iu7lNTl9MPlfaXriSnIJvvYDQaexMjc0aEt6/MN1JHJ2gPqOyoM9w3eEmZbX7qTAnHHRzTUYJ5VfIP+q+3bEdaSHPtWYZy4Jwwudwfw0GVEtRKISCWe8sazBXg8U3TLPDGIRM+xMtZWTWFiiWnLv65bO+wSGXgRvXA+SGyjpTlP7tRqUEiLhNcdH5bV1AoHdFG9GX05hxq85OP4AHmFFi50AVgVpPxjdnvM5UDH2MVTovpttRXwWjDs1vz5Iek8dNrtOZ8/YLcnLPqaOwGq+YN9izqyHjktEoP+my3eRrMg6rFj9ztLaU4Gu/qtonKnBnBgm5lTsERQdflE4KbzAHPzFBrdfqPRcnM0i78HtYVjxQbn3j+pqBamKuBCT+aDNsvg7Yn5+czrlAnvJr0guf2L/Cnug="
+   },
+   "name": "End Stone Idol",
+   "glowing": true,
+   "tier": "LEGENDARY",
+   "has_uuid": true,
+   "npc_sell_price": 1000000,
+   "id": "ENDSTONE_IDOL"
+  },
+  {
+   "material": "PAPER",
+   "item_model": "hypixel_skyblock:item/slayer/wolf/revenant_fragment",
+   "name": "Revenant Fragment",
+   "tier": "EPIC",
+   "npc_sell_price": 10000,
+   "can_auction": false,
+   "components": [
+    {
+     "type": "RECIPE_INGREDIENT",
+     "show_items_first": [
+      "STARRED_REAPER_MASK",
+      "STARRED_REAPER_CHESTPLATE",
+      "STARRED_REAPER_LEGGINGS",
+      "STARRED_REAPER_BOOTS"
+     ]
+    }
+   ],
+   "id": "REVENANT_FRAGMENT"
+  }
+ ]
+}

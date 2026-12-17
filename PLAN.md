@@ -1,0 +1,239 @@
+# Plan: SkyBlock trading assistant, version 2
+
+Status: agreed 2026-12-17. All open questions are settled. No code has been written against this plan yet.
+
+## 1. Why a plan
+
+Version 1 started as a flip screener, and features were then added one fix at a time. That left three problems:
+
+- Calculations are split between Python and formulas in a workbook built by hand.
+- The same assumptions are written in both places.
+- The workbook can't be rebuilt from the database, and the checks that were run were never saved as tests.
+
+This plan sets the target first, so each later feature fits into one structure instead of being attached to whatever exists.
+
+## 2. The user and the routine
+
+- More than 1b coins, so **capital is rarely the limit**. The limits are attention, order slots, Forge slots and how much each market can absorb.
+- Bazaar Flipper is at the free maximum: **1.125% tax** and **21 order slots** (14 base + 7). The paid level, for 100 gems, would add another +7 slots and −0.125% tax.
+- Trades by hand, at home, using mods that alert on undercuts and overbids. When active, **holds the #1 spot most of the time**, minus the mod's reaction delay.
+- Mines and uses the Forge, mainly with the five main gems: Jade, Sapphire, Amber, Amethyst and Topaz. Crystals are always on hand. HotM Quick Forge cuts Forge time by **30%**.
+- Benchmark to beat: combining 16 level I books into a level V for about 2–2.5m with little effort.
+- Plays on a Windows PC **without Excel**. The workbook is opened in **LibreOffice Calc**.
+- **Decisions:**
+  - One workbook, built by one command run about once a day before playing.
+  - Assume every recipe is unlocked.
+  - Crystals cost nothing in Forge calculations, because they are always on hand.
+  - No trade logging.
+  - Show the market's volumes and competition instead of assuming what share of the market you capture.
+
+The routine the tool should support:
+
+1. **Before playing:** double-click one launcher. It fetches prices, rebuilds the workbook and opens it. Pick a few actions.
+2. **While playing:** before placing an order, check one item against live prices.
+
+The tool only gives advice. It never acts in the game.
+
+## 3. What a trader needs to decide
+
+| Question | What answers it |
+|---|---|
+| What is worth doing today? | Short ranked lists for flips and for crafting, with matching columns |
+| Is this price real? | A price that resists thin or fake listings, compared with the 3-day and 7-day baselines and flagged for spikes |
+| How fast does this market move? | Units per hour on each side, and the time to fill your size if you held #1 throughout |
+| How contested is it? | The number of orders near the top and how often the top price changes |
+| What can go wrong, and how badly? | The price move that would erase the profit, how often moves that large happen, and the worst-case exit value |
+| What is changing in the game? | Current mayor and minister and their perks, election timing, and how fresh the data is |
+
+## 4. Show the market and let the trader judge
+
+Version 1 estimated how long a trade would take by assuming you capture a share of the market's trading (1%, 20% or 50%). That share can't be observed, and without a trade log it can't be calibrated either. Version 2 drops it and shows measurable facts instead:
+
+- **Flow:** instant buys and instant sells per hour, from Hypixel's 7-day volumes.
+- **Best-case time:** the time to fill your quantity if you held #1 the whole time and took all the flow on that side. The Bazaar fills the best price first, so this holds while you are on top. It is a lower bound, and it is labelled as one.
+- **Contest:**
+  - Orders within 1% of the best bid and best ask, from the order book.
+  - How often the top price changed per hour, from intraday quotes.
+  - With several active competitors who also use alert mods, the #1 spot rotates among them. The number of nearby orders is a rough guide to how many ways the flow is split.
+- **Spread trend:** whether the gap between bid and ask is holding up or being competed away. In a contested market the visible spread is what's left after competition, and joining it can narrow it further.
+
+**Rankings without assumptions:**
+
+- **Active flips** are ranked by *hourly profit capacity*: net margin per unit × units per hour on the slower side. That is what a #1 holder could earn per hour with no competition. The contest columns next to it show how far reality may fall short.
+- **Patient flips** are ranked by net profit per unit above a minimum you set, with best-case days to fill.
+- **Forge and crafting** are ranked by coins per Forge-slot hour, with best-case time to buy the materials.
+
+There is no single score across all of these. Without trade data, a combined "coins per hands-on hour" would look precise but rest on a guess. The **Today** tab shows the top few from each list instead.
+
+Every row in every list uses the same core columns: action, net profit, capital, best-case time, flow, contest, risk, flags. That keeps them comparable by eye.
+
+## 5. Interface
+
+**Two actions:**
+
+- `update`: reads your Settings from the workbook, fetches data, stores it, rebuilds the workbook and opens it. On the home PC this is a desktop shortcut that you use instead of opening the file directly. Opening the spreadsheet itself can't trigger a refresh without macros, and macros don't run in Google Sheets.
+- `check ITEM [quantity]`: live quote in the terminal. Shows the current price compared with the 3-day and 7-day baselines, the depth available for that quantity, the contest picture, and a suggested maximum bid and minimum ask.
+
+**One workbook:**
+
+1. **Settings:** every input in one place. This tab is yours. `update` reads it first and writes it back unchanged.
+2. **Today:** data freshness, mayor and perk effects, the top few rows from each list, and warnings.
+3. **Flip:** active and patient flips.
+4. **Make:** Forge recipes, including Perfect gemstones and the best material tier with handling cost, plus crafts such as book combining.
+5. **Item:** type an item name to see its summary, depth, contest and 30-day chart.
+6. **Data tabs:** Market, History and Recipes. These are clean tables to give an AI for one-off questions.
+
+**Keeping one workbook safe:**
+
+- Settings use a fixed layout of setting name and value, so `update` can read them back reliably.
+- If the workbook is open, the spreadsheet app locks it, and unsaved edits can't be read anyway. `update` then asks you to save and close it rather than writing a second copy.
+- Only use features that work the same in LibreOffice Calc, Google Sheets and Excel:
+  - Plain formulas, using `INDEX`/`MATCH` rather than `XLOOKUP`.
+  - Freeze panes, simple conditional formatting and simple charts.
+  - No macros.
+- A backup of the previous workbook is kept on every rebuild.
+
+**Layout rules:**
+
+- Each tab starts with the answer. Details come below it.
+- At most about 8 visible columns by default. Detail columns are grouped and collapsed.
+- Every row has a plain-language reason column.
+- Every assumption is a visible setting.
+
+**Trade-off already accepted:** all calculations run in tested Python, so changing a setting means re-running `update`, which takes seconds. Writing `.xlsx` files needs `openpyxl`, installed only into the project's `.venv`.
+
+## 6. Data
+
+| Source | What it provides | Status |
+|---|---|---|
+| Hypixel Bazaar (`/v2/skyblock/bazaar`, no key, one request) | 30 price levels per side with units and order counts per level, totals per side, and 7-day trading volume | Used. Order counts and depth aren't stored yet |
+| Hypixel items (`/v2/resources/skyblock/items`) | Names, tiers and NPC sell price (831 of the 2,263 Bazaar products have one) | Not used. Gives an exit floor; End Stone Idol's NPC price is 1m |
+| Hypixel election (`/v2/resources/skyblock/election`) | Current mayor, minister and perk text | Not used. Currently Cole (Molten Forge: −25% Forge time; Mining Fiesta: mining drops Refined Minerals and Glossy Gemstones) with minister Aatrox |
+| NEU repository (`items/*.json`) | Recipes, including `type: forge` with inputs and duration in seconds, and HotM requirements | Not used. Replaces recipes typed in by hand |
+| Skytrack | About 34 days of intraday quotes per item, one request per item | Used for history and intraday stats. Also the source for how often the top price changes |
+
+**Storage: SQLite**
+
+- A snapshot table with one row per fetch.
+- A quotes table with one row per item per snapshot: best prices, depth within 1% and 5%, order counts and weekly volumes.
+- A daily table with one row per item per day: median, minimum and maximum, and the number of samples.
+- Static tables for items and recipes.
+- A daily record of the mayor.
+
+Several snapshots a day are allowed, but the normal pattern is one per day when you run `update`. Skytrack fills the history for days you don't play. Raw rows can be compacted into daily rows after about 30 days.
+
+Hypixel data alone must be enough to run. Third-party sources only improve the results.
+
+## 7. Calculations
+
+Each of these is a small, tested function:
+
+- **Robust price:** the average price to fill the intended quantity, walking down the book. Tiny listings far from the next price level are ignored.
+- **Baselines:** 3-day and 7-day medians of daily medians, for bids and asks, with the number of days used.
+- **Spike or dip:** today against the baseline, measured relative to the item's own typical daily volatility.
+- **Flow and best-case time:**
+  - Hourly flow = 7-day volume ÷ 168 for each side.
+  - Best-case time = your quantity ÷ hourly flow.
+  - Activity varies by time of day, and the weekly figure hides that.
+- **Contest:**
+  - Orders and units within 1% of the top price on each side.
+  - How often the top price changed per hour. Skytrack samples every few minutes, so faster undercut wars are undercounted. Treat this as a lower bound.
+- **Risk:**
+  - The price move that erases the profit.
+  - How often a move that large happened within the best-case holding time, from intraday data.
+  - The exit floor: the larger of the instant-sell value for your quantity and the NPC sell price.
+- **Confidence:** data age, days of history and how thin the book is.
+- **Forge time:**
+  - Base time from NEU, reduced by Quick Forge (a setting, 30% for you) and by the mayor's perk (read from the API).
+  - The reductions **multiply**. Observed in game: a Perfect gemstone (20 h base) takes about 14 h with Quick Forge and about 10 h with Quick Forge and Molten Forge. The timer reads 10h 30m, which is 20 × 0.70 × 0.75. Adding the reductions would give 9h 00m.
+- **Handling:**
+  - Stack size, free slots and whether the item can go straight to sacks.
+  - From those: the number of transfers and the minutes they take.
+  - Also how many orders a quantity needs at 71,680 units per buy order. Seven Perfects from Rough gems needs 17.9M Rough, about 250 buy orders against 21 slots, so that route drops out without any price comparison.
+  - Shared by all strategies.
+
+## 8. Strategies
+
+Each strategy is a small module that outputs rows with the shared columns:
+
+- **Active flip:** repeated cycles within a session. Ranked by hourly profit capacity, with contest shown beside it.
+- **Patient flip:**
+  - One or a few units of high-value, low-volume items, held for days.
+  - The maximum bid that still meets your minimum profit at a conservative exit.
+  - Best-case days to fill.
+- **Forge:**
+  - Every NEU Forge recipe, all assumed unlocked.
+  - Of the 124 recipes in NEU, about 42 can be priced from the Bazaar once crystals count as free. The rest produce, or need, items that trade on the Auction House or can't be traded at all, such as Divan's armour, drills, gauntlets, pets and travel scrolls. These are listed as "not priced: Auction House" so they stay visible.
+  - Auction House items are out of scope, by your decision.
+  - Ranked by coins per Forge-slot hour.
+  - Picks the material route, including the gemstone tier and handling cost.
+- **Craft:** book combining and other NEU crafting recipes. This turns your benchmark into a ranked strategy.
+
+## 9. What we give up without a trade log
+
+- Elapsed and hands-on time stay best-case figures. They are never estimates of your own pace.
+- The tool can't learn which items you actually fill well. Your judgement, guided by the contest columns, fills that role.
+- If this becomes a problem later, a log can still be added without changing the structure: it would only replace best-case times with observed ones.
+
+## 10. Pitfalls and rules
+
+- **The top of the book can be fake.** Patch 0.20.4 allows sell offers up to 10× the item's 7-day average. On 2026-12-17 the top two v1 "flips" (+263% and +801%) rested on a few units at the best ask. Use robust prices.
+- **Holding #1 costs margin.** Each overbid narrows your spread.
+- **Game limits bind before capital does.** From the [Bazaar wiki page](https://hypixelskyblock.minecraft.wiki/w/Bazaar):
+  - 21 order slots for you.
+  - At most **1b coins in sell offers at once**. That limits how many patient high-value flips can be listed together, for example about 17 Divan's Powder Coatings at about 59m each.
+  - 71,680 units per buy order.
+  - Orders expire after 7 days.
+  - A 15b daily limit on the value of orders placed, which the wiki flags as unconfirmed. Repricing alone rarely comes near it.
+
+  All of these are settings with those defaults. Each list shows the slots and sell-offer value its rows would use.
+- **Mayors change markets.** Mining Fiesta adds supply of Refined Minerals and Glossy Gemstones, and Molten Forge shortens Forge time. Baselines that span an election can mislead. Show the mayor, and mark mayor changes in the history.
+- **Weekly volumes overlap.** Each day's value already covers a week, so never add them up across days.
+- **One snapshot a day can land on a spike.** Take more samples, or use Skytrack's daily medians.
+- **Use the order book, not Hypixel's summary prices.** For the median item the summary buy price equals the best sell offer, but for about 10% of items it is at least 3% higher (checked on 2026-12-17). Prices come from the price levels themselves.
+- **Third-party sources can disappear.** The tool must still work, with reduced results, using only Hypixel data.
+
+## 11. Build order
+
+Each phase ends with something usable.
+
+0. **Groundwork:** set up git, add a test suite with saved API responses as fixtures, and settle the open questions below. *Done 2026-12-17:*
+   - `openpyxl` is installed in `.venv` and declared in `pyproject.toml`.
+   - 24 offline `unittest` tests cover snapshot parsing and storage, the daily and intraday statistics, and the external data formats. They fail when the code is deliberately broken.
+   - Fixtures live in `tests/fixtures`, refreshed with `tests/make_fixtures.py`.
+   - Findings for phase 1:
+     - NEU crafting recipes use a 3×3 grid of `ID:count` cells, and Forge inputs can include `SKYBLOCK_COIN`.
+     - Some NPC sell prices look like placeholders (Slimerald: 1). Others are a real floor worth checking, such as Flawless Ruby at 1.536m.
+1. **Data:** collector v2 (depth, order counts, several snapshots a day), items, election, NEU recipes and Skytrack backfill.
+2. **Calculations:** the functions in section 7, with tests.
+3. **Workbook skeleton:** Settings with read-back, Today, Item and the Data tabs. Retire the hand-built workbooks, keeping them only as a layout reference.
+4. **Strategies, one at a time:**
+   1. Forge, the most concrete and already checked by you.
+   2. Active flip.
+   3. Patient flip.
+   4. Craft.
+5. **Later:**
+   - Price alerts for watched items.
+   - Background collection on the home PC.
+   - Optional current positions on Settings, valued at today's prices.
+
+**Kept from v1:**
+
+- Snapshot parsing and atomic storage.
+- The Skytrack fetchers and intraday counting.
+- The layout ideas you approved: all inputs in one place, and today's price next to the 3-day average.
+
+**Retired from v1:**
+
+- The fill-share assumptions.
+- The session planner's allocation, which depended on them.
+
+## 12. Settled decisions
+
+- **Spreadsheet app:** LibreOffice Calc on the Windows PC. The workbook also stays compatible with Google Sheets and Excel.
+- **Auction House:** out of scope. Forge recipes that involve Auction House items are listed but not priced.
+- **Forge time:** Quick Forge (−30%) and the mayor's Molten Forge (−25%) multiply. A Perfect gemstone under Cole reads 10h 30m.
+- **Bazaar limits:** 1.125% tax, 21 order slots, at most 1b coins in sell offers at once.
+- **Unlocks:** every recipe is assumed unlocked, and crystals count as free.
+- **Routine:** `update` runs about once a day from a desktop shortcut.
+- **Interface:** one workbook, no trade logging, and no assumed share of market flow.

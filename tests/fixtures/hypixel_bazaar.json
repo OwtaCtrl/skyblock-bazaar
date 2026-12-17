@@ -1,0 +1,3605 @@
+{
+ "success": true,
+ "lastUpdated": 1797513686436,
+ "products": {
+  "ENCHANTED_DIAMOND": {
+   "product_id": "ENCHANTED_DIAMOND",
+   "sell_summary": [
+    {
+     "amount": 18,
+     "pricePerUnit": 1298.5,
+     "orders": 1
+    },
+    {
+     "amount": 8298,
+     "pricePerUnit": 1298.4,
+     "orders": 1
+    },
+    {
+     "amount": 50577,
+     "pricePerUnit": 1288.2,
+     "orders": 1
+    },
+    {
+     "amount": 7738,
+     "pricePerUnit": 1277.4,
+     "orders": 1
+    },
+    {
+     "amount": 54805,
+     "pricePerUnit": 1277.3,
+     "orders": 1
+    },
+    {
+     "amount": 55713,
+     "pricePerUnit": 1277.1,
+     "orders": 2
+    },
+    {
+     "amount": 122911,
+     "pricePerUnit": 1277.0,
+     "orders": 3
+    },
+    {
+     "amount": 13000,
+     "pricePerUnit": 1275.0,
+     "orders": 1
+    },
+    {
+     "amount": 95548,
+     "pricePerUnit": 1000.0,
+     "orders": 54
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 318,
+     "pricePerUnit": 1382.9,
+     "orders": 1
+    },
+    {
+     "amount": 1786,
+     "pricePerUnit": 1383.0,
+     "orders": 3
+    },
+    {
+     "amount": 231,
+     "pricePerUnit": 1383.1,
+     "orders": 1
+    },
+    {
+     "amount": 825,
+     "pricePerUnit": 1383.4,
+     "orders": 4
+    },
+    {
+     "amount": 744,
+     "pricePerUnit": 1383.5,
+     "orders": 4
+    },
+    {
+     "amount": 226,
+     "pricePerUnit": 1383.7,
+     "orders": 1
+    },
+    {
+     "amount": 299,
+     "pricePerUnit": 1383.8,
+     "orders": 1
+    },
+    {
+     "amount": 576,
+     "pricePerUnit": 1383.9,
+     "orders": 1
+    },
+    {
+     "amount": 334,
+     "pricePerUnit": 1384.0,
+     "orders": 1
+    },
+    {
+     "amount": 955,
+     "pricePerUnit": 1384.2,
+     "orders": 2
+    },
+    {
+     "amount": 178,
+     "pricePerUnit": 1384.3,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 1384.4,
+     "orders": 1
+    },
+    {
+     "amount": 204,
+     "pricePerUnit": 1394.0,
+     "orders": 1
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 1394.1,
+     "orders": 2
+    },
+    {
+     "amount": 1088,
+     "pricePerUnit": 1394.4,
+     "orders": 1
+    },
+    {
+     "amount": 1372,
+     "pricePerUnit": 1394.5,
+     "orders": 2
+    },
+    {
+     "amount": 290,
+     "pricePerUnit": 1394.6,
+     "orders": 1
+    },
+    {
+     "amount": 56,
+     "pricePerUnit": 1394.7,
+     "orders": 1
+    },
+    {
+     "amount": 113,
+     "pricePerUnit": 1394.8,
+     "orders": 1
+    },
+    {
+     "amount": 89,
+     "pricePerUnit": 1394.9,
+     "orders": 1
+    },
+    {
+     "amount": 69733,
+     "pricePerUnit": 1395.0,
+     "orders": 1
+    },
+    {
+     "amount": 1896,
+     "pricePerUnit": 1396.3,
+     "orders": 1
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 1396.4,
+     "orders": 1
+    },
+    {
+     "amount": 158,
+     "pricePerUnit": 1396.7,
+     "orders": 1
+    },
+    {
+     "amount": 535,
+     "pricePerUnit": 1407.7,
+     "orders": 1
+    },
+    {
+     "amount": 512,
+     "pricePerUnit": 1407.9,
+     "orders": 1
+    },
+    {
+     "amount": 317,
+     "pricePerUnit": 1408.1,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1408.2,
+     "orders": 2
+    },
+    {
+     "amount": 6773,
+     "pricePerUnit": 1408.5,
+     "orders": 4
+    },
+    {
+     "amount": 8192,
+     "pricePerUnit": 1408.6,
+     "orders": 4
+    }
+   ],
+   "quick_status": {
+    "productId": "ENCHANTED_DIAMOND",
+    "sellPrice": 1283.2888229092887,
+    "sellVolume": 4614009,
+    "sellMovingWeek": 18117803,
+    "sellOrders": 113,
+    "buyPrice": 1394.0399854031132,
+    "buyVolume": 2757635,
+    "buyMovingWeek": 5328756,
+    "buyOrders": 1733
+   }
+  },
+  "ENCHANTED_DIAMOND_BLOCK": {
+   "product_id": "ENCHANTED_DIAMOND_BLOCK",
+   "sell_summary": [
+    {
+     "amount": 61,
+     "pricePerUnit": 203228.3,
+     "orders": 1
+    },
+    {
+     "amount": 3421,
+     "pricePerUnit": 203228.2,
+     "orders": 1
+    },
+    {
+     "amount": 640,
+     "pricePerUnit": 203228.1,
+     "orders": 1
+    },
+    {
+     "amount": 610,
+     "pricePerUnit": 203228.0,
+     "orders": 1
+    },
+    {
+     "amount": 2402,
+     "pricePerUnit": 203227.9,
+     "orders": 1
+    },
+    {
+     "amount": 3206,
+     "pricePerUnit": 203227.7,
+     "orders": 1
+    },
+    {
+     "amount": 5811,
+     "pricePerUnit": 203227.5,
+     "orders": 1
+    },
+    {
+     "amount": 591,
+     "pricePerUnit": 203124.8,
+     "orders": 1
+    },
+    {
+     "amount": 3800,
+     "pricePerUnit": 203124.7,
+     "orders": 2
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 203124.1,
+     "orders": 1
+    },
+    {
+     "amount": 2130,
+     "pricePerUnit": 203124.0,
+     "orders": 1
+    },
+    {
+     "amount": 109,
+     "pricePerUnit": 203123.7,
+     "orders": 1
+    },
+    {
+     "amount": 2187,
+     "pricePerUnit": 203123.5,
+     "orders": 2
+    },
+    {
+     "amount": 934,
+     "pricePerUnit": 203122.8,
+     "orders": 1
+    },
+    {
+     "amount": 2501,
+     "pricePerUnit": 203122.6,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 203122.5,
+     "orders": 1
+    },
+    {
+     "amount": 825,
+     "pricePerUnit": 203000.2,
+     "orders": 3
+    },
+    {
+     "amount": 328,
+     "pricePerUnit": 203000.1,
+     "orders": 1
+    },
+    {
+     "amount": 12383,
+     "pricePerUnit": 203000.0,
+     "orders": 4
+    },
+    {
+     "amount": 160,
+     "pricePerUnit": 202769.4,
+     "orders": 1
+    },
+    {
+     "amount": 4943,
+     "pricePerUnit": 202436.3,
+     "orders": 4
+    },
+    {
+     "amount": 688,
+     "pricePerUnit": 202000.0,
+     "orders": 1
+    },
+    {
+     "amount": 1105,
+     "pricePerUnit": 201500.0,
+     "orders": 2
+    },
+    {
+     "amount": 2400,
+     "pricePerUnit": 201245.0,
+     "orders": 1
+    },
+    {
+     "amount": 2221,
+     "pricePerUnit": 201002.6,
+     "orders": 1
+    },
+    {
+     "amount": 2179,
+     "pricePerUnit": 201002.4,
+     "orders": 1
+    },
+    {
+     "amount": 2432,
+     "pricePerUnit": 201001.1,
+     "orders": 2
+    },
+    {
+     "amount": 1000,
+     "pricePerUnit": 201000.0,
+     "orders": 2
+    },
+    {
+     "amount": 89926,
+     "pricePerUnit": 200000.0,
+     "orders": 182
+    },
+    {
+     "amount": 8853,
+     "pricePerUnit": 199000.0,
+     "orders": 10
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 82,
+     "pricePerUnit": 205166.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 205167.1,
+     "orders": 1
+    },
+    {
+     "amount": 23,
+     "pricePerUnit": 205167.2,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 205167.3,
+     "orders": 1
+    },
+    {
+     "amount": 646,
+     "pricePerUnit": 205167.4,
+     "orders": 1
+    },
+    {
+     "amount": 60,
+     "pricePerUnit": 205167.6,
+     "orders": 1
+    },
+    {
+     "amount": 41,
+     "pricePerUnit": 205167.8,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 205167.9,
+     "orders": 1
+    },
+    {
+     "amount": 45,
+     "pricePerUnit": 205168.0,
+     "orders": 1
+    },
+    {
+     "amount": 1042,
+     "pricePerUnit": 205168.1,
+     "orders": 1
+    },
+    {
+     "amount": 240,
+     "pricePerUnit": 205168.2,
+     "orders": 1
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 205168.3,
+     "orders": 1
+    },
+    {
+     "amount": 28,
+     "pricePerUnit": 205168.8,
+     "orders": 1
+    },
+    {
+     "amount": 152,
+     "pricePerUnit": 205169.2,
+     "orders": 1
+    },
+    {
+     "amount": 100,
+     "pricePerUnit": 205169.6,
+     "orders": 1
+    },
+    {
+     "amount": 786,
+     "pricePerUnit": 205170.2,
+     "orders": 1
+    },
+    {
+     "amount": 1020,
+     "pricePerUnit": 205170.3,
+     "orders": 1
+    },
+    {
+     "amount": 97,
+     "pricePerUnit": 205170.5,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 205170.6,
+     "orders": 1
+    },
+    {
+     "amount": 1815,
+     "pricePerUnit": 205300.0,
+     "orders": 2
+    },
+    {
+     "amount": 2424,
+     "pricePerUnit": 205398.0,
+     "orders": 2
+    },
+    {
+     "amount": 425,
+     "pricePerUnit": 205398.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 205398.3,
+     "orders": 1
+    },
+    {
+     "amount": 47,
+     "pricePerUnit": 205398.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 205398.5,
+     "orders": 1
+    },
+    {
+     "amount": 27,
+     "pricePerUnit": 205398.6,
+     "orders": 1
+    },
+    {
+     "amount": 169,
+     "pricePerUnit": 205398.7,
+     "orders": 1
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 205398.8,
+     "orders": 1
+    },
+    {
+     "amount": 36,
+     "pricePerUnit": 205398.9,
+     "orders": 1
+    },
+    {
+     "amount": 38,
+     "pricePerUnit": 205399.1,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ENCHANTED_DIAMOND_BLOCK",
+    "sellPrice": 202692.955632651,
+    "sellVolume": 2861096,
+    "sellMovingWeek": 1371570,
+    "sellOrders": 1563,
+    "buyPrice": 205167.82215161147,
+    "buyVolume": 107960,
+    "buyMovingWeek": 652006,
+    "buyOrders": 254
+   }
+  },
+  "REFINED_DIAMOND": {
+   "product_id": "REFINED_DIAMOND",
+   "sell_summary": [
+    {
+     "amount": 14,
+     "pricePerUnit": 970001.4,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 970001.3,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 970001.2,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 970001.1,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 970001.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 970000.8,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 970000.7,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 970000.5,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 970000.0,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 940009.5,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 940008.1,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 940008.0,
+     "orders": 1
+    },
+    {
+     "amount": 30,
+     "pricePerUnit": 940005.9,
+     "orders": 1
+    },
+    {
+     "amount": 35,
+     "pricePerUnit": 940005.1,
+     "orders": 1
+    },
+    {
+     "amount": 28,
+     "pricePerUnit": 940004.9,
+     "orders": 2
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 940004.7,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 940004.6,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 940004.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 940004.1,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 940003.5,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 940003.1,
+     "orders": 1
+    },
+    {
+     "amount": 155,
+     "pricePerUnit": 940002.2,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 940001.6,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 940001.5,
+     "orders": 1
+    },
+    {
+     "amount": 57,
+     "pricePerUnit": 940000.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 939997.8,
+     "orders": 1
+    },
+    {
+     "amount": 100,
+     "pricePerUnit": 930000.6,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 925000.0,
+     "orders": 1
+    },
+    {
+     "amount": 39,
+     "pricePerUnit": 900000.0,
+     "orders": 2
+    },
+    {
+     "amount": 31,
+     "pricePerUnit": 800000.0,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 7,
+     "pricePerUnit": 996997.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 996997.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 996997.4,
+     "orders": 1
+    },
+    {
+     "amount": 69,
+     "pricePerUnit": 996997.5,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 996997.7,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 996997.8,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 996998.0,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 996998.1,
+     "orders": 2
+    },
+    {
+     "amount": 128,
+     "pricePerUnit": 996998.2,
+     "orders": 2
+    },
+    {
+     "amount": 38,
+     "pricePerUnit": 996998.4,
+     "orders": 2
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 996998.5,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 996999.0,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 996999.2,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 996999.4,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 996999.5,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 996999.6,
+     "orders": 1
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 999999.7,
+     "orders": 3
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 999999.9,
+     "orders": 3
+    },
+    {
+     "amount": 98,
+     "pricePerUnit": 1000000.0,
+     "orders": 4
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1000605.6,
+     "orders": 1
+    },
+    {
+     "amount": 64,
+     "pricePerUnit": 1000606.4,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 1000606.6,
+     "orders": 2
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 1007000.0,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1007340.3,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1007341.1,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1007341.4,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 1014824.0,
+     "orders": 2
+    },
+    {
+     "amount": 153,
+     "pricePerUnit": 1014824.4,
+     "orders": 1
+    },
+    {
+     "amount": 36,
+     "pricePerUnit": 1014824.7,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 1014824.8,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "REFINED_DIAMOND",
+    "sellPrice": 942325.260106383,
+    "sellVolume": 26108,
+    "sellMovingWeek": 50453,
+    "sellOrders": 100,
+    "buyPrice": 996997.458974359,
+    "buyVolume": 1877,
+    "buyMovingWeek": 88999,
+    "buyOrders": 78
+   }
+  },
+  "FLAWLESS_RUBY_GEM": {
+   "product_id": "FLAWLESS_RUBY_GEM",
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 1881583.9,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 1881583.7,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 1881583.6,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1881583.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1881583.4,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 1881583.3,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1881583.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1881582.8,
+     "orders": 1
+    },
+    {
+     "amount": 35,
+     "pricePerUnit": 1881582.3,
+     "orders": 2
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881582.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1881581.5,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881581.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 1881580.7,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 1881577.4,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881577.1,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881577.0,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881576.6,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 1881574.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1881572.4,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 1881571.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1881570.8,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1881568.7,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 1881567.5,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 1881567.4,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 1862332.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1862331.5,
+     "orders": 2
+    },
+    {
+     "amount": 130,
+     "pricePerUnit": 1862331.2,
+     "orders": 1
+    },
+    {
+     "amount": 25,
+     "pricePerUnit": 1862331.0,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 1842084.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 1842083.3,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 16,
+     "pricePerUnit": 2122649.4,
+     "orders": 1
+    },
+    {
+     "amount": 25,
+     "pricePerUnit": 2122649.5,
+     "orders": 2
+    },
+    {
+     "amount": 21,
+     "pricePerUnit": 2122649.6,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 2122649.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2122649.8,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 2122650.0,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2122650.3,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 2122650.4,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 2122650.5,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2149435.7,
+     "orders": 1
+    },
+    {
+     "amount": 78,
+     "pricePerUnit": 2149435.9,
+     "orders": 4
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 2149436.0,
+     "orders": 2
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2149436.1,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 2149436.3,
+     "orders": 1
+    },
+    {
+     "amount": 34,
+     "pricePerUnit": 2149436.7,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2149437.0,
+     "orders": 2
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 2149437.4,
+     "orders": 1
+    },
+    {
+     "amount": 19,
+     "pricePerUnit": 2179199.5,
+     "orders": 3
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2179199.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2179199.9,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 2179200.1,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 2179200.2,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 2179200.4,
+     "orders": 1
+    },
+    {
+     "amount": 18,
+     "pricePerUnit": 2179200.5,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 2179201.0,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 2179201.4,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 2179201.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2179202.3,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2179202.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2210445.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "FLAWLESS_RUBY_GEM",
+    "sellPrice": 1881583.4516129033,
+    "sellVolume": 1373,
+    "sellMovingWeek": 7907,
+    "sellOrders": 145,
+    "buyPrice": 2139636.2195121953,
+    "buyVolume": 10954,
+    "buyMovingWeek": 22796,
+    "buyOrders": 872
+   }
+  },
+  "PERFECT_RUBY_GEM": {
+   "product_id": "PERFECT_RUBY_GEM",
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 18456432.0,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 18456431.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 18390948.8,
+     "orders": 1
+    },
+    {
+     "amount": 27,
+     "pricePerUnit": 18390948.0,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 18390947.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 17579000.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 17578444.6,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 17578444.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 17578443.2,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 16181108.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 16181107.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 16131143.4,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 16131142.4,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 14500000.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 11000000.1,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 11000000.0,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 19576188.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19576188.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19576188.9,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 19700606.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700606.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700606.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700607.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700607.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700607.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700607.6,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 19700607.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700607.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700608.0,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 19700608.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700608.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700609.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700611.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700612.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700612.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700613.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700613.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700614.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19700614.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999991.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999991.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999991.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999993.3,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 19999993.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999993.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19999994.1,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "PERFECT_RUBY_GEM",
+    "sellPrice": 18400869.83030303,
+    "sellVolume": 753,
+    "sellMovingWeek": 594,
+    "sellOrders": 265,
+    "buyPrice": 19576188.8,
+    "buyVolume": 111,
+    "buyMovingWeek": 1315,
+    "buyOrders": 36
+   }
+  },
+  "ROUGH_JADE_GEM": {
+   "product_id": "ROUGH_JADE_GEM",
+   "sell_summary": [
+    {
+     "amount": 65376,
+     "pricePerUnit": 1.8,
+     "orders": 1
+    },
+    {
+     "amount": 137393,
+     "pricePerUnit": 1.7,
+     "orders": 2
+    },
+    {
+     "amount": 137390,
+     "pricePerUnit": 1.6,
+     "orders": 2
+    },
+    {
+     "amount": 69769,
+     "pricePerUnit": 1.4,
+     "orders": 1
+    },
+    {
+     "amount": 63247,
+     "pricePerUnit": 1.2,
+     "orders": 1
+    },
+    {
+     "amount": 166811,
+     "pricePerUnit": 1.0,
+     "orders": 34
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 1436,
+     "pricePerUnit": 3.5,
+     "orders": 1
+    },
+    {
+     "amount": 1016,
+     "pricePerUnit": 3.6,
+     "orders": 2
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 3.7,
+     "orders": 1
+    },
+    {
+     "amount": 208,
+     "pricePerUnit": 3.8,
+     "orders": 1
+    },
+    {
+     "amount": 584,
+     "pricePerUnit": 3.9,
+     "orders": 1
+    },
+    {
+     "amount": 1407,
+     "pricePerUnit": 4.0,
+     "orders": 1
+    },
+    {
+     "amount": 191,
+     "pricePerUnit": 4.1,
+     "orders": 1
+    },
+    {
+     "amount": 848,
+     "pricePerUnit": 4.2,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 4.3,
+     "orders": 1
+    },
+    {
+     "amount": 364,
+     "pricePerUnit": 4.4,
+     "orders": 1
+    },
+    {
+     "amount": 576,
+     "pricePerUnit": 4.5,
+     "orders": 1
+    },
+    {
+     "amount": 520,
+     "pricePerUnit": 4.6,
+     "orders": 1
+    },
+    {
+     "amount": 445,
+     "pricePerUnit": 4.7,
+     "orders": 1
+    },
+    {
+     "amount": 480,
+     "pricePerUnit": 4.8,
+     "orders": 2
+    },
+    {
+     "amount": 208,
+     "pricePerUnit": 4.9,
+     "orders": 1
+    },
+    {
+     "amount": 911,
+     "pricePerUnit": 5.2,
+     "orders": 1
+    },
+    {
+     "amount": 576,
+     "pricePerUnit": 5.5,
+     "orders": 1
+    },
+    {
+     "amount": 2560,
+     "pricePerUnit": 5.6,
+     "orders": 2
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 5.7,
+     "orders": 1
+    },
+    {
+     "amount": 1407,
+     "pricePerUnit": 5.8,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 6.4,
+     "orders": 1
+    },
+    {
+     "amount": 256,
+     "pricePerUnit": 7.8,
+     "orders": 1
+    },
+    {
+     "amount": 70,
+     "pricePerUnit": 8.0,
+     "orders": 1
+    },
+    {
+     "amount": 447,
+     "pricePerUnit": 8.2,
+     "orders": 1
+    },
+    {
+     "amount": 60,
+     "pricePerUnit": 8.4,
+     "orders": 1
+    },
+    {
+     "amount": 72,
+     "pricePerUnit": 9.3,
+     "orders": 1
+    },
+    {
+     "amount": 152,
+     "pricePerUnit": 9.7,
+     "orders": 1
+    },
+    {
+     "amount": 704,
+     "pricePerUnit": 12.8,
+     "orders": 1
+    },
+    {
+     "amount": 264,
+     "pricePerUnit": 12.9,
+     "orders": 1
+    },
+    {
+     "amount": 862,
+     "pricePerUnit": 13.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ROUGH_JADE_GEM",
+    "sellPrice": 1.7509384799163805,
+    "sellVolume": 6003746,
+    "sellMovingWeek": 292209656,
+    "sellOrders": 88,
+    "buyPrice": 16.441535410175263,
+    "buyVolume": 7715486,
+    "buyMovingWeek": 283170,
+    "buyOrders": 203
+   }
+  },
+  "DIVAN_POWDER_COATING": {
+   "product_id": "DIVAN_POWDER_COATING",
+   "sell_summary": [
+    {
+     "amount": 3,
+     "pricePerUnit": 57272320.2,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 57168232.2,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 57058666.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56943333.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56943332.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56943332.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56943332.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56943332.3,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 56943332.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 56821924.5,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 56700000.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 55116917.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 54609745.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 48500001.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 48500000.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 47652565.8,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 45715005.5,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 19000000.0,
+     "orders": 3
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 59052219.6,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 59249986.2,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 59249986.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 59249986.8,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 59249986.9,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 59249987.0,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 59249987.1,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 59249987.2,
+     "orders": 1
+    },
+    {
+     "amount": 18,
+     "pricePerUnit": 59249987.3,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 59249987.5,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 59249987.6,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 59249987.8,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 59249988.2,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 59249988.4,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 59249988.5,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 59249989.0,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 59249989.3,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 59249989.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 59249989.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 59249989.9,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 59249995.9,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 59249996.1,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 59249998.8,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 59259986.7,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 59299989.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 59299992.5,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 59299998.1,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 59649999.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 59999799.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 60505122.4,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "DIVAN_POWDER_COATING",
+    "sellPrice": 57220276.20000001,
+    "sellVolume": 221,
+    "sellMovingWeek": 248,
+    "sellOrders": 111,
+    "buyPrice": 59243607.13870968,
+    "buyVolume": 976,
+    "buyMovingWeek": 2644,
+    "buyOrders": 152
+   }
+  },
+  "ENDSTONE_IDOL": {
+   "product_id": "ENDSTONE_IDOL",
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 19022228.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 19022228.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 18891745.0,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 18891744.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 18500000.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 12000000.0,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 6767.0,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 21501412.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501412.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501412.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501412.7,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 21501413.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501413.3,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 21501413.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501413.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501414.1,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 21501414.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21501415.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21791378.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21791378.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 21791379.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 22471541.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 22471542.3,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 22471543.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 22847323.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 24300000.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 24920673.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 24920673.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 26334868.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 26334869.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 26334869.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 29999999.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 30837181.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 30837182.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 30837184.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 31085872.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 31085872.6,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ENDSTONE_IDOL",
+    "sellPrice": 18111464.511111114,
+    "sellVolume": 401,
+    "sellMovingWeek": 232,
+    "sellOrders": 26,
+    "buyPrice": 21501412.25,
+    "buyVolume": 56,
+    "buyMovingWeek": 672,
+    "buyOrders": 46
+   }
+  },
+  "REVENANT_FRAGMENT": {
+   "product_id": "REVENANT_FRAGMENT",
+   "sell_summary": [
+    {
+     "amount": 9,
+     "pricePerUnit": 1120000.4,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 1120000.3,
+     "orders": 1
+    },
+    {
+     "amount": 64,
+     "pricePerUnit": 1120000.1,
+     "orders": 1
+    },
+    {
+     "amount": 22,
+     "pricePerUnit": 1120000.0,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 1000004.7,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 1000001.5,
+     "orders": 1
+    },
+    {
+     "amount": 19,
+     "pricePerUnit": 1000000.1,
+     "orders": 1
+    },
+    {
+     "amount": 19,
+     "pricePerUnit": 900000.3,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 861749.5,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 861747.9,
+     "orders": 2
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 803083.6,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 803083.0,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 500007.7,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 500004.5,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 500004.2,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 500002.1,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 500001.9,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 9,
+     "pricePerUnit": 3680947.7,
+     "orders": 2
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 3680947.8,
+     "orders": 1
+    },
+    {
+     "amount": 31,
+     "pricePerUnit": 3680947.9,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 3680948.0,
+     "orders": 1
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 3680948.3,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 3680948.4,
+     "orders": 1
+    },
+    {
+     "amount": 19,
+     "pricePerUnit": 3680948.5,
+     "orders": 1
+    },
+    {
+     "amount": 39,
+     "pricePerUnit": 3680948.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3680948.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3680948.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3680948.9,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 3680949.0,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 3680949.4,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 3680950.1,
+     "orders": 2
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3680950.5,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 3680950.8,
+     "orders": 1
+    },
+    {
+     "amount": 28,
+     "pricePerUnit": 3680951.1,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3680951.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3680953.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3680960.0,
+     "orders": 1
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 3680960.6,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 3680961.4,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 3680961.9,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 3680962.1,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3680963.6,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 3680964.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "REVENANT_FRAGMENT",
+    "sellPrice": 941324.071875,
+    "sellVolume": 288623,
+    "sellMovingWeek": 2169,
+    "sellOrders": 73,
+    "buyPrice": 3680947.940963855,
+    "buyVolume": 3758,
+    "buyMovingWeek": 4631,
+    "buyOrders": 115
+   }
+  },
+  "SHARD_BILLYGOAT": {
+   "product_id": "SHARD_BILLYGOAT",
+   "sell_summary": [
+    {
+     "amount": 160,
+     "pricePerUnit": 6160.5,
+     "orders": 1
+    },
+    {
+     "amount": 91,
+     "pricePerUnit": 6160.4,
+     "orders": 1
+    },
+    {
+     "amount": 393,
+     "pricePerUnit": 6160.2,
+     "orders": 1
+    },
+    {
+     "amount": 948,
+     "pricePerUnit": 6159.7,
+     "orders": 1
+    },
+    {
+     "amount": 128,
+     "pricePerUnit": 6159.6,
+     "orders": 1
+    },
+    {
+     "amount": 324,
+     "pricePerUnit": 6159.3,
+     "orders": 1
+    },
+    {
+     "amount": 965,
+     "pricePerUnit": 6159.1,
+     "orders": 1
+    },
+    {
+     "amount": 484,
+     "pricePerUnit": 6158.7,
+     "orders": 1
+    },
+    {
+     "amount": 962,
+     "pricePerUnit": 6158.5,
+     "orders": 1
+    },
+    {
+     "amount": 160,
+     "pricePerUnit": 6158.4,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 6158.3,
+     "orders": 1
+    },
+    {
+     "amount": 873,
+     "pricePerUnit": 6158.1,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 6158.0,
+     "orders": 1
+    },
+    {
+     "amount": 46,
+     "pricePerUnit": 6157.4,
+     "orders": 1
+    },
+    {
+     "amount": 998,
+     "pricePerUnit": 6155.6,
+     "orders": 1
+    },
+    {
+     "amount": 2219,
+     "pricePerUnit": 6155.3,
+     "orders": 1
+    },
+    {
+     "amount": 2082,
+     "pricePerUnit": 6154.8,
+     "orders": 1
+    },
+    {
+     "amount": 27,
+     "pricePerUnit": 6153.0,
+     "orders": 1
+    },
+    {
+     "amount": 925,
+     "pricePerUnit": 6152.9,
+     "orders": 1
+    },
+    {
+     "amount": 486,
+     "pricePerUnit": 6152.0,
+     "orders": 1
+    },
+    {
+     "amount": 880,
+     "pricePerUnit": 6151.9,
+     "orders": 1
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 6150.8,
+     "orders": 1
+    },
+    {
+     "amount": 855,
+     "pricePerUnit": 6150.4,
+     "orders": 1
+    },
+    {
+     "amount": 30,
+     "pricePerUnit": 5562.2,
+     "orders": 1
+    },
+    {
+     "amount": 71,
+     "pricePerUnit": 5002.1,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 4000.5,
+     "orders": 1
+    },
+    {
+     "amount": 1000,
+     "pricePerUnit": 3263.2,
+     "orders": 1
+    },
+    {
+     "amount": 46,
+     "pricePerUnit": 3262.4,
+     "orders": 1
+    },
+    {
+     "amount": 42,
+     "pricePerUnit": 3261.1,
+     "orders": 1
+    },
+    {
+     "amount": 259,
+     "pricePerUnit": 3259.1,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 108,
+     "pricePerUnit": 56247.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 56247.1,
+     "orders": 1
+    },
+    {
+     "amount": 1547,
+     "pricePerUnit": 56247.3,
+     "orders": 1
+    },
+    {
+     "amount": 240,
+     "pricePerUnit": 56247.5,
+     "orders": 1
+    },
+    {
+     "amount": 100,
+     "pricePerUnit": 56248.2,
+     "orders": 2
+    },
+    {
+     "amount": 25,
+     "pricePerUnit": 56248.3,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 56248.5,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 56248.9,
+     "orders": 1
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 56249.3,
+     "orders": 1
+    },
+    {
+     "amount": 169,
+     "pricePerUnit": 56249.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 61815.5,
+     "orders": 1
+    },
+    {
+     "amount": 40,
+     "pricePerUnit": 61815.8,
+     "orders": 1
+    },
+    {
+     "amount": 256,
+     "pricePerUnit": 68869.8,
+     "orders": 1
+    },
+    {
+     "amount": 1536,
+     "pricePerUnit": 68870.1,
+     "orders": 1
+    },
+    {
+     "amount": 101,
+     "pricePerUnit": 75369.4,
+     "orders": 1
+    },
+    {
+     "amount": 26,
+     "pricePerUnit": 75369.5,
+     "orders": 1
+    },
+    {
+     "amount": 117,
+     "pricePerUnit": 75369.6,
+     "orders": 1
+    },
+    {
+     "amount": 69,
+     "pricePerUnit": 75369.9,
+     "orders": 1
+    },
+    {
+     "amount": 34,
+     "pricePerUnit": 82590.7,
+     "orders": 1
+    },
+    {
+     "amount": 323,
+     "pricePerUnit": 82590.8,
+     "orders": 1
+    },
+    {
+     "amount": 34,
+     "pricePerUnit": 82591.2,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 82591.4,
+     "orders": 1
+    },
+    {
+     "amount": 294,
+     "pricePerUnit": 90615.3,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 99999.4,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 99999.5,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 99999.8,
+     "orders": 1
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 99999.9,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "SHARD_BILLYGOAT",
+    "sellPrice": 5370.224564955675,
+    "sellVolume": 1199306,
+    "sellMovingWeek": 35959,
+    "sellOrders": 557,
+    "buyPrice": 56247.279927667274,
+    "buyVolume": 18658,
+    "buyMovingWeek": 64726,
+    "buyOrders": 72
+   }
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_1": {
+   "product_id": "ENCHANTMENT_ULTIMATE_WISDOM_1",
+   "sell_summary": [
+    {
+     "amount": 56,
+     "pricePerUnit": 158049.0,
+     "orders": 1
+    },
+    {
+     "amount": 62,
+     "pricePerUnit": 158048.9,
+     "orders": 1
+    },
+    {
+     "amount": 64,
+     "pricePerUnit": 158048.5,
+     "orders": 1
+    },
+    {
+     "amount": 47,
+     "pricePerUnit": 158048.3,
+     "orders": 1
+    },
+    {
+     "amount": 21,
+     "pricePerUnit": 158047.7,
+     "orders": 1
+    },
+    {
+     "amount": 243,
+     "pricePerUnit": 158047.3,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 158047.1,
+     "orders": 1
+    },
+    {
+     "amount": 221,
+     "pricePerUnit": 158047.0,
+     "orders": 1
+    },
+    {
+     "amount": 126,
+     "pricePerUnit": 158046.6,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 158043.7,
+     "orders": 1
+    },
+    {
+     "amount": 50,
+     "pricePerUnit": 158043.6,
+     "orders": 1
+    },
+    {
+     "amount": 121,
+     "pricePerUnit": 158043.3,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 158042.8,
+     "orders": 2
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 158042.7,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 158042.0,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 158041.6,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 158040.1,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 158039.2,
+     "orders": 1
+    },
+    {
+     "amount": 18,
+     "pricePerUnit": 158038.2,
+     "orders": 1
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 157442.0,
+     "orders": 1
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 156814.0,
+     "orders": 1
+    },
+    {
+     "amount": 224,
+     "pricePerUnit": 156813.9,
+     "orders": 1
+    },
+    {
+     "amount": 55,
+     "pricePerUnit": 156811.2,
+     "orders": 2
+    },
+    {
+     "amount": 61,
+     "pricePerUnit": 156808.9,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 156151.3,
+     "orders": 1
+    },
+    {
+     "amount": 13,
+     "pricePerUnit": 156150.0,
+     "orders": 1
+    },
+    {
+     "amount": 14,
+     "pricePerUnit": 156149.8,
+     "orders": 1
+    },
+    {
+     "amount": 241,
+     "pricePerUnit": 156149.6,
+     "orders": 1
+    },
+    {
+     "amount": 30,
+     "pricePerUnit": 156147.6,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 156143.3,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 2,
+     "pricePerUnit": 183560.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183560.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183560.8,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 183560.9,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 183561.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.2,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 183561.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.7,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 183561.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183561.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183562.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183562.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183562.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 183562.6,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 186609.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 186610.0,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 186610.9,
+     "orders": 2
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 186611.6,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 186611.7,
+     "orders": 1
+    },
+    {
+     "amount": 256,
+     "pricePerUnit": 186611.8,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 186612.9,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 186613.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 186614.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 194712.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 194713.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 198999.5,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ENCHANTMENT_ULTIMATE_WISDOM_1",
+    "sellPrice": 158047.65294924553,
+    "sellVolume": 26711,
+    "sellMovingWeek": 95294,
+    "sellOrders": 610,
+    "buyPrice": 186368.16631944443,
+    "buyVolume": 2671,
+    "buyMovingWeek": 18963,
+    "buyOrders": 1201
+   }
+  },
+  "ENCHANTMENT_ULTIMATE_WISDOM_5": {
+   "product_id": "ENCHANTMENT_ULTIMATE_WISDOM_5",
+   "sell_summary": [
+    {
+     "amount": 2,
+     "pricePerUnit": 3019682.6,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 3019682.5,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2716766.0,
+     "orders": 1
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 2681141.1,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2643641.0,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 2643640.8,
+     "orders": 1
+    },
+    {
+     "amount": 32,
+     "pricePerUnit": 2643640.7,
+     "orders": 2
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 2599780.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2599780.3,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2553611.8,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2553610.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2553610.1,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2505010.9,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2505009.4,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 2505009.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2505009.1,
+     "orders": 1
+    },
+    {
+     "amount": 4,
+     "pricePerUnit": 2200000.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 2000000.5,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 3,
+     "pricePerUnit": 3476978.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3476979.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 3476979.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3476980.4,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3476982.2,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 3476987.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3476992.3,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 3476993.7,
+     "orders": 1
+    },
+    {
+     "amount": 8,
+     "pricePerUnit": 3499988.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3499991.9,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3499994.4,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 3500000.0,
+     "orders": 1
+    },
+    {
+     "amount": 15,
+     "pricePerUnit": 3599996.1,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3599997.2,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 3600000.0,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 3701109.8,
+     "orders": 1
+    },
+    {
+     "amount": 24,
+     "pricePerUnit": 3799999.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4049052.2,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 4049058.8,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 4049067.1,
+     "orders": 1
+    },
+    {
+     "amount": 7,
+     "pricePerUnit": 4049069.8,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 4049075.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4233935.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4277027.3,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4277037.9,
+     "orders": 1
+    },
+    {
+     "amount": 18,
+     "pricePerUnit": 4277043.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 4277048.9,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 4277051.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4277076.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 4300000.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ENCHANTMENT_ULTIMATE_WISDOM_5",
+    "sellPrice": 2725902.241463415,
+    "sellVolume": 571,
+    "sellMovingWeek": 626,
+    "sellOrders": 85,
+    "buyPrice": 3906300.0166666685,
+    "buyVolume": 14448,
+    "buyMovingWeek": 7702,
+    "buyOrders": 2114
+   }
+  },
+  "BOOSTER_COOKIE": {
+   "product_id": "BOOSTER_COOKIE",
+   "sell_summary": [
+    {
+     "amount": 13,
+     "pricePerUnit": 14033177.9,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14033177.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14033177.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14033177.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14033177.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14033177.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14019133.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14004351.3,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 13988790.7,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13972411.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13972411.0,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 13972410.7,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13972410.6,
+     "orders": 1
+    },
+    {
+     "amount": 102,
+     "pricePerUnit": 13972410.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13955167.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937017.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937017.1,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937016.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937016.3,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 13937016.2,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937016.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13937016.0,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13917910.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.6,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.5,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.4,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.3,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.2,
+     "orders": 2
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 13897800.0,
+     "orders": 1
+    },
+    {
+     "amount": 56,
+     "pricePerUnit": 13897799.4,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 14299999.6,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 14299999.7,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 14299999.8,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14299999.9,
+     "orders": 1
+    },
+    {
+     "amount": 30,
+     "pricePerUnit": 14300000.0,
+     "orders": 1
+    },
+    {
+     "amount": 9,
+     "pricePerUnit": 14439497.6,
+     "orders": 1
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 14439498.2,
+     "orders": 1
+    },
+    {
+     "amount": 6,
+     "pricePerUnit": 14439498.7,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 14439499.2,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 14439499.7,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 14439499.9,
+     "orders": 1
+    },
+    {
+     "amount": 94,
+     "pricePerUnit": 14439500.0,
+     "orders": 1
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 14439511.8,
+     "orders": 1
+    },
+    {
+     "amount": 58,
+     "pricePerUnit": 14439513.2,
+     "orders": 2
+    },
+    {
+     "amount": 26,
+     "pricePerUnit": 14439513.3,
+     "orders": 1
+    },
+    {
+     "amount": 62,
+     "pricePerUnit": 14439514.6,
+     "orders": 6
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 14439514.7,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 14498998.6,
+     "orders": 1
+    },
+    {
+     "amount": 2,
+     "pricePerUnit": 14498998.7,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 14498998.9,
+     "orders": 1
+    },
+    {
+     "amount": 12,
+     "pricePerUnit": 14498999.1,
+     "orders": 1
+    },
+    {
+     "amount": 1,
+     "pricePerUnit": 14498999.4,
+     "orders": 2
+    },
+    {
+     "amount": 141,
+     "pricePerUnit": 14499998.6,
+     "orders": 6
+    },
+    {
+     "amount": 143,
+     "pricePerUnit": 14500000.0,
+     "orders": 4
+    },
+    {
+     "amount": 16,
+     "pricePerUnit": 14550000.0,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 14560000.0,
+     "orders": 1
+    },
+    {
+     "amount": 27,
+     "pricePerUnit": 14600000.0,
+     "orders": 1
+    },
+    {
+     "amount": 27,
+     "pricePerUnit": 14700000.0,
+     "orders": 1
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 14999000.0,
+     "orders": 1
+    },
+    {
+     "amount": 44,
+     "pricePerUnit": 14999985.9,
+     "orders": 3
+    }
+   ],
+   "quick_status": {
+    "productId": "BOOSTER_COOKIE",
+    "sellPrice": 13752581.786870029,
+    "sellVolume": 32620,
+    "sellMovingWeek": 57539,
+    "sellOrders": 1863,
+    "buyPrice": 14319314.935384614,
+    "buyVolume": 3128,
+    "buyMovingWeek": 84459,
+    "buyOrders": 228
+   }
+  },
+  "SLIMERALD": {
+   "product_id": "SLIMERALD",
+   "sell_summary": [],
+   "buy_summary": [
+    {
+     "amount": 2,
+     "pricePerUnit": 5000.0,
+     "orders": 2
+    }
+   ],
+   "quick_status": {
+    "productId": "SLIMERALD",
+    "sellPrice": 0.0,
+    "sellVolume": 0,
+    "sellMovingWeek": 585,
+    "sellOrders": 0,
+    "buyPrice": 5000.0,
+    "buyVolume": 2,
+    "buyMovingWeek": 2330,
+    "buyOrders": 2
+   }
+  },
+  "SOLAR_PANEL": {
+   "product_id": "SOLAR_PANEL",
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 10001.0,
+     "orders": 1
+    },
+    {
+     "amount": 160,
+     "pricePerUnit": 10000.9,
+     "orders": 2
+    },
+    {
+     "amount": 11,
+     "pricePerUnit": 10000.8,
+     "orders": 1
+    },
+    {
+     "amount": 70999,
+     "pricePerUnit": 10000.7,
+     "orders": 1
+    },
+    {
+     "amount": 3,
+     "pricePerUnit": 10000.1,
+     "orders": 1
+    },
+    {
+     "amount": 21,
+     "pricePerUnit": 5000.3,
+     "orders": 1
+    },
+    {
+     "amount": 1024,
+     "pricePerUnit": 3000.7,
+     "orders": 1
+    },
+    {
+     "amount": 63,
+     "pricePerUnit": 3000.6,
+     "orders": 1
+    }
+   ],
+   "buy_summary": [],
+   "quick_status": {
+    "productId": "SOLAR_PANEL",
+    "sellPrice": 10000.700469292267,
+    "sellVolume": 144986,
+    "sellMovingWeek": 57,
+    "sellOrders": 26,
+    "buyPrice": 0.0,
+    "buyVolume": 0,
+    "buyMovingWeek": 132,
+    "buyOrders": 0
+   }
+  },
+  "ENCHANTMENT_CAYENNE_1": {
+   "product_id": "ENCHANTMENT_CAYENNE_1",
+   "sell_summary": [],
+   "buy_summary": [],
+   "quick_status": {
+    "productId": "ENCHANTMENT_CAYENNE_1",
+    "sellPrice": 0.0,
+    "sellVolume": 0,
+    "sellMovingWeek": 0,
+    "sellOrders": 0,
+    "buyPrice": 0.0,
+    "buyVolume": 0,
+    "buyMovingWeek": 0,
+    "buyOrders": 0
+   }
+  }
+ }
+}

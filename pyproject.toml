@@ -1,0 +1,16 @@
+[project]
+name = "skyblock-bazaar-tracker"
+version = "0.1.0"
+description = "Local Hypixel SkyBlock Bazaar snapshots and flip screening"
+requires-python = ">=3.11"
+dependencies = [
+    "openpyxl>=3.1",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+# Flat layout for now. The plan's later phases may move the code into a package.
+py-modules = ["bazaar", "session_plan"]

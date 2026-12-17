@@ -1,0 +1,111 @@
+{
+ "success": true,
+ "lastUpdated": 1797513439150,
+ "mayor": {
+  "key": "mining",
+  "name": "Cole",
+  "perks": [
+   {
+    "name": "Prospection",
+    "description": "Mining minions work §a25% §7faster."
+   },
+   {
+    "name": "Mining Fiesta",
+    "description": "§7Gain §3+25☯ Mining Wisdom§7, §6+25%  Mining Fortune§7, and collect §9Refined Minerals §7and §5Glossy Gemstones§7 from mining!"
+   },
+   {
+    "name": "Molten Forge",
+    "description": "Decrease the time it takes to §6forge §7items by §d25%§7."
+   }
+  ],
+  "minister": {
+   "key": "slayer",
+   "name": "Aatrox",
+   "perk": {
+    "name": "Pathfinder",
+    "description": "Gain §b+20 Magic Find§7, doubled on §4Slayer Bosses§7.",
+    "minister": true
+   }
+  },
+  "election": {
+   "year": 531,
+   "candidates": [
+    {
+     "key": "farming",
+     "name": "Finnegan",
+     "perks": [
+      {
+       "name": "Grand Feast",
+       "description": "Finnegan upgrades the §6Harvest Feast §7into the §dGrand Feast§7, making it last a full SkyBlock year. Also opens the §cGrand Bakery§7, where §6Kernels §7can be spent on more exclusive items.",
+       "minister": true
+      }
+     ],
+     "votes": 83027
+    },
+    {
+     "key": "slayer",
+     "name": "Aatrox",
+     "perks": [
+      {
+       "name": "Pathfinder",
+       "description": "Gain §b+20 Magic Find§7, doubled on §4Slayer Bosses§7.",
+       "minister": true
+      }
+     ],
+     "votes": 331769
+    },
+    {
+     "key": "economist",
+     "name": "Diaz",
+     "perks": [
+      {
+       "name": "Shopping Spree",
+       "description": "Increase daily NPC buy limits by §e10x§7.",
+       "minister": true
+      }
+     ],
+     "votes": 14573
+    },
+    {
+     "key": "dungeons",
+     "name": "Paul",
+     "perks": [
+      {
+       "name": "Marauder",
+       "description": "Dungeon reward chests are §e20% §7cheaper.",
+       "minister": false
+      },
+      {
+       "name": "EZPZ",
+       "description": "Gain §e10 §7bonus score on dungeon runs.",
+       "minister": true
+      }
+     ],
+     "votes": 165827
+    },
+    {
+     "key": "mining",
+     "name": "Cole",
+     "perks": [
+      {
+       "name": "Prospection",
+       "description": "Mining minions work §a25% §7faster.",
+       "minister": false
+      },
+      {
+       "name": "Mining Fiesta",
+       "description": "§7Gain §3+25☯ Mining Wisdom§7, §6+25%  Mining Fortune§7, and collect §9Refined Minerals §7and §5Glossy Gemstones§7 from mining!",
+       "minister": false
+      },
+      {
+       "name": "Molten Forge",
+       "description": "Decrease the time it takes to §6forge §7items by §d25%§7.",
+       "minister": true
+      }
+     ],
+     "votes": 956773
+    }
+   ]
+  }
+ }
+}
