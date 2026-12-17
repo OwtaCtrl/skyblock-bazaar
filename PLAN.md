@@ -262,6 +262,10 @@ Each phase ends with something usable.
    - Still open:
      - Until about a week of daily runs exists, most items have no history, so spikes can't be detected and patient-flip exits rest on today's offer. Rows say so.
      - Neither the anvil's experience cost nor the time spent handling items is turned into coins.
+   - *Version 1 retired 2026-12-17,* after the phase:
+     - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
+     - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
+     - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
 5. **Later:**
    - Price alerts for watched items.
    - Background collection on the home PC.

@@ -15,6 +15,4 @@ build-backend = "setuptools.build_meta"
 skyblock = "skyblock.cli:main"
 
 [tool.setuptools]
-# Version 2 lives in the skyblock package. The v1 modules stay until replaced.
 packages = ["skyblock", "skyblock.strategies"]
-py-modules = ["bazaar", "session_plan"]

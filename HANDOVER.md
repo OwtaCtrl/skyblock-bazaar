@@ -4,10 +4,10 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 
 ## State
 
-- Phases 0 to 4 are committed on `main`. The latest commit is `b82da72` (phase 4, strategies).
-- **Uncommitted, built and tested:** wide spreads are now highlighted instead of hidden. The changes are in `profile.py`, `settings.py`, `strategies/*`, `lists.py`, `workbook.py`, `tests/test_strategies.py` and the docs. The user hasn't said yet whether to commit it. Ask before committing.
-- 149 offline tests pass. The bug-injection script holds 27 planted bugs, and the tests catch all 27 (rerun 2026-12-17, after the wide-spread change).
-- `outputs/Skyblock.xlsx` is current: rebuilt offline after the wide-spread change.
+- Phases 0 to 4 are committed on `main`, and so is the wide-spread highlighting (`9580e38`).
+- **Version 1 is retired** (2026-12-17, the user chose this before phase 5). `bazaar.py`, `session_plan.py` and `tests/test_v1_*.py` are removed, and `pyproject.toml` no longer lists them. `bazaar.sqlite3` is archived, outside git, at `outputs/v1/bazaar.sqlite3`. Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as `hypixel` history. PLAN.md (phase 4) and README.md record this. Check `git log` to see whether the retirement is committed yet.
+- 134 offline tests pass (149 before the 15 version 1 tests were removed). The bug-injection script holds 27 planted bugs, and the tests caught all 27 after the wide-spread change.
+- `outputs/Skyblock.xlsx` is current: rebuilt offline after the retirement.
 
 ## Still open
 
@@ -16,9 +16,8 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
   - Number formats.
   - The collapsed detail-column groups on Flip and Make.
   - The green highlight fill.
-- **v1 isn't retired yet.** PLAN.md and README.md say phase 4 replaces v1 (`bazaar.py`, `session_plan.py`, `bazaar.sqlite3`, and the v1 tests `tests/test_v1_*.py`). Nothing has been removed. Ask the user before deleting: `bazaar.sqlite3` holds their old daily history. Also check whether anything in `skyblock/` still imports v1. Nothing should.
 - **Phase 5 (PLAN.md section 11) is "later":** price alerts for watched items, background collection on the home PC, and optional current positions on Settings. The user hasn't picked the next phase. Plan it with them before writing code. Docker came up and was parked. It is worth revisiting with background collection: it would mean Docker Desktop and WSL2 on the PC, a timezone setting, and the launcher opening the file from outside the container.
-- **History builds up over time.** Only 16 items have Skytrack history: the 12 watched gems, plus Rough Jade, Enchanted Diamond, Divan Powder Coating and Revenant Fragment, fetched during earlier testing. Every other item gets one Hypixel sample per `update`. Until about a week of daily runs exists, most rows say "No price history yet". Spikes can't be detected, and patient-flip exits rest on today's offer.
+- **History builds up over time.** Only a handful of items have Skytrack history: the 12 watched gems, plus a few fetched while testing `check`, which fetches it for the items it checks. Every other item gets one Hypixel sample per `update`, plus the imported 2026-12-14 sample. So most items have a 3-day and 7-day level from a single day, and their rows say "Only 1 of the last 7 days have price history". Volatility needs more days, so spikes can't be detected yet. Patient-flip exits rest on that one older day and today's offer. This improves with each daily run.
 
 ## Working rules (from the user)
 
