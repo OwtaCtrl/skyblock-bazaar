@@ -33,7 +33,7 @@ class Settings:
     # History
     spike_sigmas: float = 2.0            # flag moves this many daily volatilities from the 7-day level
     spike_min_move: float = 0.03         # ...and at least this large, so calm items aren't flagged for noise
-    wide_spread: float = 0.5             # a flip return above this in a busy market is flagged
+    wide_spread: float = 0.5             # a flip return above this in a busy market is highlighted
     volatility_days: int = 30
 
     # Strategies
@@ -94,9 +94,9 @@ SECTIONS = [
               "...and at least this far away, so very calm items aren't flagged for noise.",
               maximum=10),
         Field("wide_spread", "Wide spread", "fraction",
-              "Flag a busy market (10 or more trades an hour on both sides) whose flip return "
-              "is above this. Such a gap usually means the price just moved, so the weekly "
-              "volume didn't trade at today's prices.", maximum=100),
+              "Highlight a busy market (10 or more trades an hour on both sides) whose flip "
+              "return is above this. Such gaps come from sudden moves or impatient traders, "
+              "and can be worth acting on quickly.", maximum=100),
         Field("volatility_days", "History window (days)", "int",
               "Days of history used for the usual daily move and shown on the History tab.",
               minimum=3, maximum=365),

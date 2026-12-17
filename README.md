@@ -55,7 +55,8 @@ The workbook is built for LibreOffice Calc. It also opens in Google Sheets and E
 - Every list has the same columns: action, the strategy's ranking measure, profit, capital, best-case time, flow, competition, break-even drop, warnings and a one-line reason. Detail columns follow, grouped and collapsed: click **+** above the column letters to show them.
 - Prices assume buy orders and sell offers at #1, after tax. Every time is a best case for someone holding #1.
 - There is no assumed share of the market. The flow and competition columns show how much there is to share.
-- Today shows the top rows whose prices aren't in doubt. A spike, a thin top or a wide spread in a busy market moves a row to the Flip or Make tab only, and Today says how many.
+- Today shows the top rows whose prices aren't in doubt. A spike, a thin top or an empty side keeps a row on the Flip or Make tab only, and Today says how many.
+- **Green rows** have an unusually wide spread in a busy market (above 50% by default). Such gaps come from sudden moves or impatient traders and can be worth acting on. They stay on Today, shaded, because they may close quickly.
 - Until daily runs have built a week of history, most rows warn that a spike can't be ruled out. Watched items have history from the start.
 - Crystals count as free. Book combining stops at level V. It leaves out enchantments that level up through use, and levels whose anvil cost jumps from the level below, which usually means they only drop. The anvil's experience cost isn't counted.
 

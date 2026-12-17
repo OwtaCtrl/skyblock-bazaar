@@ -213,6 +213,7 @@ def evaluate(recipe, profiles, crafts, settings, mayor_reduction, names):
         risk=profit / value if value > 0 else None,
         warnings=warnings,
         flagged=flagged,
+        highlight=bool(output.highlights),
         reason=_reason(routes_text, hours, value, sum(u.minutes for u in chosen), settings),
         details={
             "Forge hours": hours,

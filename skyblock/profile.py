@@ -69,12 +69,13 @@ class Profile:
     forge_hours: float | None = None        # with Quick Forge and the mayor's perk
     mayor_forge_reduction: float = 0.0
     days: dict = field(default_factory=dict)        # {UTC date: history.Day}
-    flags: list = field(default_factory=list)       # warnings about the market itself
+    highlights: list = field(default_factory=list)  # unusual but possibly profitable, such as a wide spread
+    flags: list = field(default_factory=list)       # reasons to doubt the price itself
     data_notes: list = field(default_factory=list)  # warnings about missing or old data
 
     @property
     def warnings(self):
-        return self.flags + self.data_notes
+        return self.highlights + self.flags + self.data_notes
 
     @property
     def mid(self):
@@ -159,9 +160,25 @@ def build(db, book, product_id, quantity, settings=Settings(), live=False, now_m
         profile.forge_hours = forge_hours(base_seconds, settings.quick_forge,
                                           profile.mayor_forge_reduction)
     profile.days = days
+    profile.highlights = highlights(profile, settings)
     profile.flags = flags(profile, settings)
     profile.data_notes = data_notes(profile, now_ms)
     return profile
+
+
+def highlights(profile, settings):
+    """Unusual market states worth a look, not reasons to doubt the price.
+
+    A wide spread in a busy market comes from a sudden move or from impatient
+    traders. It may close quickly, and the weekly volume may not have traded at
+    today's prices, but it is often the opportunity itself.
+    """
+    flip = profile.flip
+    busy = min(profile.instant_buys_per_hour, profile.instant_sells_per_hour) >= BUSY_PER_HOUR
+    if flip and busy and flip.return_rate > settings.wide_spread:
+        return [f"Wide spread: a flip returns {pct(flip.return_rate)} in a busy market. It may "
+                f"close quickly, and the weekly volume may not have traded at these prices."]
+    return []
 
 
 def flags(profile, settings):
@@ -180,13 +197,6 @@ def flags(profile, settings):
         kind = "spike" if deviation > 0 else "dip"
         notes.append(f"Price {kind}: the midpoint is {pct(deviation)} against the 7-day level, "
                      f"{abs(sigmas):.1f} times its usual daily move.")
-
-    flip = profile.flip
-    busy = min(profile.instant_buys_per_hour, profile.instant_sells_per_hour) >= BUSY_PER_HOUR
-    if flip and busy and flip.return_rate > settings.wide_spread:
-        notes.append(f"Wide spread for a busy market: a flip returns {pct(flip.return_rate)}. "
-                     f"The price has probably just moved, so the weekly volume didn't trade at "
-                     f"these prices.")
 
     # A thin top must differ by more than 1% and by more than one price step,
     # so the 0.1-coin step on very cheap items isn't flagged.

@@ -9,7 +9,7 @@ list with the same columns.
 
 from dataclasses import dataclass
 
-from openpyxl.styles import Font
+from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 COINS = "#,##0"
@@ -21,6 +21,8 @@ UNITS = "#,##0"
 SECTION_FONT = Font(bold=True, size=12)
 HEADER_FONT = Font(bold=True)
 NOTE_FONT = Font(italic=True, color="666666")
+HIGHLIGHT_FILL = PatternFill("solid", fgColor="E2EFDA")   # light green: a wide spread
+HIGHLIGHT_NOTE = "Green rows have an unusually wide spread: worth a look, and it may not last."
 
 ACTION_WIDTH, WARNINGS_WIDTH, REASON_WIDTH = 46, 50, 70
 FIXED = 10   # Action, seven figures, Warnings, Reason
@@ -156,6 +158,9 @@ def write_row(sheet, row, spec, item, details=(), reason=True):
     sheet.cell(row, 9, " ".join(item.warnings) or None)
     if reason:
         sheet.cell(row, 10, item.reason)
+    if item.highlight:
+        for column in range(1, (FIXED if reason else FIXED - 1) + 1):
+            sheet.cell(row, column).fill = HIGHLIGHT_FILL
     for column, name in enumerate(details, start=FIXED + 1):
         value = item.details.get(name)
         cell = sheet.cell(row, column, value)
@@ -167,7 +172,8 @@ def write_row(sheet, row, spec, item, details=(), reason=True):
 def write_section(sheet, row, spec, items, limit, empty="Nothing qualifies today."):
     """A titled list starting at `row`. Returns the next free row and the detail headers."""
     sheet.cell(row, 1, spec.title).font = SECTION_FONT
-    sheet.cell(row + 1, 1, spec.note).font = NOTE_FONT
+    note = spec.note + (" " + HIGHLIGHT_NOTE if any(item.highlight for item in items) else "")
+    sheet.cell(row + 1, 1, note).font = NOTE_FONT
     row += 2
     shown = items[:limit]
     details = list(shown[0].details) if shown else []
@@ -279,6 +285,10 @@ def write_today_lists(sheet, row, report):
     count = report.settings.today_rows
     if not count:
         return row
+    everything = report.plans.active + report.plans.patient + report.plans.forge + report.plans.craft
+    if any(item.highlight and not item.flagged for item in everything):
+        sheet.cell(row, 1, HIGHLIGHT_NOTE).font = NOTE_FONT
+        row += 1
     for spec, items in ((ACTIVE, report.plans.active), (PATIENT, report.plans.patient),
                         (FORGE, report.plans.forge), (CRAFT, report.plans.craft)):
         clean = [item for item in items if not item.flagged]

@@ -39,6 +39,7 @@ def active(profiles, settings, limit=None):
             risk=flip.break_even_drop,
             warnings=warnings(p),
             flagged=bool(p.flags),
+            highlight=bool(p.highlights),
             reason=f"Buy order at {coins(flip.buy_price)}, sell offer at "
                    f"{coins(flip.sell_price)}. Up to {slower:,.0f} units an hour trade on the "
                    f"slower side.",
@@ -97,6 +98,7 @@ def patient(profiles, settings, limit=None):
             risk=1 - buy_price / net_exit,
             warnings=notes,
             flagged=bool(p.flags),
+            highlight=bool(p.highlights),
             reason=f"Buy order at {coins(buy_price)} now; sell around {coins(exit_price)}, the "
                    f"lowest recent offer level. Best case {duration(hours)} to buy and "
                    f"sell one unit.",

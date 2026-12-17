@@ -64,6 +64,7 @@ def _row(action, product_id, output, output_count, inputs, profiles, settings, r
         risk=profit / value,
         warnings=warnings(output),
         flagged=bool(output.flags),
+        highlight=bool(output.highlights),
         reason=reason + f" Sells for {coins(value)} after tax.",
         details={"Return": profit / cost, "Sell offer": sell, "Input cost": cost, **extra})
 

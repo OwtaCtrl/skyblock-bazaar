@@ -29,14 +29,15 @@ class Row:
     contest: int | None         # rival orders within 1% on the side you compete on
     risk: float | None          # fall in the sale price that erases the profit
     warnings: list = field(default_factory=list)
-    flagged: bool = False       # the price itself is in doubt (spike, thin top, wide spread...)
+    flagged: bool = False       # the price itself is in doubt (spike, thin top, empty side...)
+    highlight: bool = False     # unusual and possibly profitable, such as a wide spread
     reason: str = ""
     details: dict = field(default_factory=dict)
 
 
 def warnings(profile):
-    """The item's market warnings, plus a note when there is no history to check them against."""
-    notes = list(profile.flags)
+    """Highlights and market warnings, plus a note when there is no history to check them against."""
+    notes = profile.highlights + profile.flags
     if profile.baseline7.days == 0:
         notes.append("No price history yet, so a spike can't be ruled out.")
     return notes

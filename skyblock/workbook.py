@@ -169,8 +169,9 @@ MARKET_COLUMNS = [
            "doesn't make this item."),
     Column("5-minute history days", lambda p: p.dense_days, DECIMAL,
            "Days of 5-minute quotes from Skytrack. Items on the watched list get about 35."),
-    Column("Warnings", lambda p: " ".join(p.flags), None,
-           "Warnings about the market itself: thin tops, spikes, empty sides.", 80),
+    Column("Warnings", lambda p: " ".join(p.highlights + p.flags), None,
+           "Wide spreads worth a look, then warnings about the price itself: thin tops, "
+           "spikes, empty sides.", 80),
 ]
 
 HISTORY_COLUMNS = [

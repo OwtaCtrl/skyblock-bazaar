@@ -165,15 +165,16 @@ class FlipTest(unittest.TestCase):
         longer = flip.active(m.profiles, Settings(active_max_hours=5))
         self.assertIn("SLOW", [row.product_id for row in longer])
 
-    def test_wide_spread_in_a_busy_market_is_doubtful(self):
+    def test_wide_spread_in_a_busy_market_is_highlighted_not_doubted(self):
         m = self.market
         busy = m.add("BUSY", 390_000.0, 134_000.0, buys=700, sells=900)
         quiet = m.add("QUIET", 390_000.0, 134_000.0, buys=2, sells=2)
-        self.assertTrue(any(flag.startswith("Wide spread") for flag in busy.flags))
-        self.assertEqual(quiet.flags, [])
+        self.assertTrue(busy.highlights[0].startswith("Wide spread: a flip returns +187.8%"))
+        self.assertEqual((busy.flags, quiet.highlights, quiet.flags), ([], [], []))
         rows = {row.product_id: row for row in flip.active(m.profiles, Settings(active_max_hours=2))}
-        self.assertTrue(rows["BUSY"].flagged)
-        self.assertFalse(rows["QUIET"].flagged)
+        self.assertEqual((rows["BUSY"].highlight, rows["BUSY"].flagged), (True, False))
+        self.assertTrue(rows["BUSY"].warnings[0].startswith("Wide spread"))
+        self.assertEqual((rows["QUIET"].highlight, rows["QUIET"].flagged), (False, False))
 
     def test_patient_flip_uses_the_lowest_recent_offer_level(self):
         m = self.market
@@ -279,17 +280,21 @@ class NamesTest(unittest.TestCase):
 
 class TodayListTest(unittest.TestCase):
     def test_today_skips_rows_with_doubtful_prices(self):
-        def row(name, rank, flagged=False):
-            return Row(name, name, rank, 1.0, 1.0, 1.0, 1.0, 1, 0.1, flagged=flagged)
-        plans = SimpleNamespace(active=[row("A", 9, True), row("B", 8), row("C", 7, True),
-                                        row("D", 6), row("E", 5)],
+        def row(name, rank, flagged=False, highlight=False):
+            return Row(name, name, rank, 1.0, 1.0, 1.0, 1.0, 1, 0.1, flagged=flagged,
+                       highlight=highlight)
+        plans = SimpleNamespace(active=[row("A", 9, True), row("B", 8, highlight=True),
+                                        row("C", 7, True), row("D", 6), row("E", 5)],
                                 patient=[], forge=[row("F", 1, True)], craft=[])
         report = SimpleNamespace(settings=Settings(today_rows=2), plans=plans)
         sheet = Workbook().active
         lists.write_today_lists(sheet, 1, report)
         text = [[cell for cell in r if cell is not None] for r in sheet.iter_rows(values_only=True)]
         actions = [r[0] for r in text if r and r[0] in "ABCDEF"]
-        self.assertEqual(actions, ["B", "D"])
+        self.assertEqual(actions, ["B", "D"])     # a highlighted row stays on Today...
+        filled = {r[0].value: r[0].fill.fgColor.rgb for r in sheet.iter_rows() if r[0].value in ("B", "D")}
+        self.assertEqual(filled, {"B": "00E2EFDA", "D": "00000000"})   # ...shaded green
+        self.assertEqual(sheet["A1"].value, lists.HIGHLIGHT_NOTE)
         notes = [r[1] for r in text if len(r) > 1 and isinstance(r[1], str) and "doubtful" in r[1]]
         self.assertEqual(notes, ["2 higher-ranked rows with doubtful prices are only on the Flip tab.",
                                  "1 higher-ranked rows with doubtful prices are only on the Make tab."])
