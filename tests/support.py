@@ -9,6 +9,10 @@ from skyblock import http, hypixel, neu, skytrack
 
 FIXTURES = Path(__file__).with_name("fixtures")
 FAKE_SHA = "0123456789abcdef0123456789abcdef01234567"
+# A slice of NEU's constants/enchants.json: Sharpness VI and VII only drop.
+ENCHANTS = {"enchants_xp_cost": {"sharpness": [10, 15, 20, 25, 30, 100, 200],
+                                 "life_steal": [20, 25, 30, 50, 200], "broken": "x"},
+            "enchants": {}}
 
 
 def load(name):
@@ -24,6 +28,7 @@ def neu_zip(extra_files=None, sha=FAKE_SHA):
             archive.writestr(f"{root}/items/{path.name}", path.read_text(encoding="utf-8"))
         archive.writestr(f"{root}/README.md", "not an item")
         archive.writestr(f"{root}/constants/bazaarstocks.json", "{}")
+        archive.writestr(f"{root}/constants/enchants.json", json.dumps(ENCHANTS))
         for name, content in (extra_files or {}).items():
             archive.writestr(f"{root}/items/{name}", content)
     return buffer.getvalue()

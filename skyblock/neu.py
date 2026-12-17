@@ -107,6 +107,27 @@ def item_recipes(item):
     return [recipe for recipe in unique if recipe["inputs"]]
 
 
+ENCHANTS_FILE = re.compile(r"^[^/]+/constants/enchants\.json$")
+
+
+def parse_enchant_costs(data):
+    """{enchantment ID: [anvil XP cost per level]} from constants/enchants.json in the zip.
+
+    Missing or unreadable, it returns {}: the costs only refine the book-combining list.
+    """
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        name = next((name for name in archive.namelist() if ENCHANTS_FILE.match(name)), None)
+        if name is None:
+            return {}
+        try:
+            costs = json.loads(archive.read(name))["enchants_xp_cost"]
+        except (KeyError, TypeError, ValueError):
+            return {}
+    return {enchantment.upper(): [float(cost) for cost in levels]
+            for enchantment, levels in costs.items()
+            if isinstance(levels, list) and all(isinstance(cost, (int, float)) for cost in levels)}
+
+
 def parse_repo_zip(data):
     """Return (recipes, unreadable file count) from a zip of the repository."""
     recipes, unreadable = [], 0

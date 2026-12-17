@@ -33,7 +33,17 @@ class Settings:
     # History
     spike_sigmas: float = 2.0            # flag moves this many daily volatilities from the 7-day level
     spike_min_move: float = 0.03         # ...and at least this large, so calm items aren't flagged for noise
+    wide_spread: float = 0.5             # a flip return above this in a busy market is flagged
     volatility_days: int = 30
+
+    # Strategies
+    forge_slots: int = 7
+    forge_idle_minutes: float = 5.0      # a finished slot waits this long before you restart it
+    min_return: float = 0.01             # smallest return for active flips and crafts
+    active_max_hours: float = 1.0        # best-case hours to buy and sell one unit
+    patient_min_profit: float = 1_000_000
+    list_rows: int = 50                  # rows per list on the Flip and Make tabs
+    today_rows: int = 5                  # rows per list on Today
 
 
 @dataclass(frozen=True)
@@ -83,9 +93,32 @@ SECTIONS = [
         Field("spike_min_move", "Smallest spike", "fraction",
               "...and at least this far away, so very calm items aren't flagged for noise.",
               maximum=10),
+        Field("wide_spread", "Wide spread", "fraction",
+              "Flag a busy market (10 or more trades an hour on both sides) whose flip return "
+              "is above this. Such a gap usually means the price just moved, so the weekly "
+              "volume didn't trade at today's prices.", maximum=100),
         Field("volatility_days", "History window (days)", "int",
               "Days of history used for the usual daily move and shown on the History tab.",
               minimum=3, maximum=365),
+    ]),
+    ("Strategies", [
+        Field("forge_slots", "Forge slots", "int",
+              "Forge slots you use. A Forge batch is one job per slot.", minimum=1, maximum=7),
+        Field("forge_idle_minutes", "Forge minutes per job", "number",
+              "Minutes a finished slot waits before you claim and restart it. Added to every "
+              "job, so very short recipes don't look endlessly fast."),
+        Field("min_return", "Smallest return", "fraction",
+              "Active flips and crafts below this return after tax are left out. A thin margin "
+              "disappears in the first overbid war.", maximum=10),
+        Field("active_max_hours", "Active flip round trip (hours)", "number",
+              "Active flips are left out when buying and then selling one unit takes longer "
+              "than this at best. Slower items belong with patient flips."),
+        Field("patient_min_profit", "Patient flip minimum (coins)", "number",
+              "Profit per unit a patient flip must make at a conservative exit price."),
+        Field("list_rows", "Rows per list", "int",
+              "Rows in each list on the Flip and Make tabs.", minimum=1, maximum=1000),
+        Field("today_rows", "Rows on Today", "int",
+              "Rows from each list shown on Today.", minimum=0, maximum=50),
     ]),
 ]
 

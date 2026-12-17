@@ -80,15 +80,18 @@ def recipes_step(db, now_ms, fetch_bytes, force, **_):
     if fresh and not force:
         return f"Up to date (checked {age(now_ms - state['fetched_ms'])} ago)"
     sha = neu.latest_commit(fetch_bytes)
-    have_recipes = db.execute("SELECT 1 FROM recipes LIMIT 1").fetchone()
+    have_recipes = (db.execute("SELECT 1 FROM recipes LIMIT 1").fetchone()
+                    and db.execute("SELECT 1 FROM enchant_costs LIMIT 1").fetchone())
     if state and state["version"] == sha and have_recipes and not force:
         store.set_source_state(db, "neu", now_ms, version=sha)
         return f"Unchanged at NEU commit {sha[:7]}"
     # The repository is about 23 MB, so it is downloaded only when it changed.
-    recipes, unreadable = neu.parse_repo_zip(fetch_bytes(neu.ZIP_URL.format(sha=sha)))
+    archive = fetch_bytes(neu.ZIP_URL.format(sha=sha))
+    recipes, unreadable = neu.parse_repo_zip(archive)
     if not recipes:
         raise ValueError("the NEU repository contained no recipes")
     store.replace_recipes(db, recipes)
+    store.replace_enchant_costs(db, neu.parse_enchant_costs(archive))
     store.set_source_state(db, "neu", now_ms, version=sha)
     forge = sum(recipe["kind"] == "forge" for recipe in recipes)
     message = (f"{forge:,} Forge and {len(recipes) - forge:,} crafting recipes "

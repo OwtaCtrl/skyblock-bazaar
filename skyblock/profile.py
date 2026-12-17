@@ -19,6 +19,7 @@ DAY_MS = 24 * 3600 * 1000
 HOUR_MS = 3600 * 1000
 CONTEST_DAYS = 7
 MAX_RISK_HORIZON_MS = 7 * DAY_MS  # orders expire after 7 days anyway
+BUSY_PER_HOUR = 10                # instant trades per hour on each side for the wide-spread flag
 
 
 @dataclass(frozen=True)
@@ -122,7 +123,7 @@ def build(db, book, product_id, quantity, settings=Settings(), live=False, now_m
     stack = 1 if info and info["unstackable"] else settings.stack_size
     profile = Profile(
         product_id=product_id,
-        name=info["name"] if info else product_id,
+        name=info["name"] if info else market.fallback_name(product_id),
         quantity=quantity,
         book=book,
         live=live,
@@ -179,6 +180,13 @@ def flags(profile, settings):
         kind = "spike" if deviation > 0 else "dip"
         notes.append(f"Price {kind}: the midpoint is {pct(deviation)} against the 7-day level, "
                      f"{abs(sigmas):.1f} times its usual daily move.")
+
+    flip = profile.flip
+    busy = min(profile.instant_buys_per_hour, profile.instant_sells_per_hour) >= BUSY_PER_HOUR
+    if flip and busy and flip.return_rate > settings.wide_spread:
+        notes.append(f"Wide spread for a busy market: a flip returns {pct(flip.return_rate)}. "
+                     f"The price has probably just moved, so the weekly volume didn't trade at "
+                     f"these prices.")
 
     # A thin top must differ by more than 1% and by more than one price step,
     # so the 0.1-coin step on very cheap items isn't flagged.

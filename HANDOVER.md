@@ -4,9 +4,10 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Then `RE
 
 ## State
 
-- Phases 0, 1 and 2 are committed on `main`. Phase 3 (the workbook) is built and tested but **not committed**. Commit only when the user asks. See PLAN.md section 11 for what was done.
+- Phases 0 to 3 are committed on `main`. See PLAN.md section 11 for what each phase did.
 - **Still to check on the Windows PC:** open `outputs\Skyblock.xlsx` in LibreOffice and look at the Item chart and the number formats. No LibreOffice on this Mac; the formulas were checked with the `formulas` package, installed temporarily and removed again.
-- **Next: phase 4, the strategies,** one at a time: Forge first (the Make tab), then active flip, patient flip and craft (the Flip tab). Each strategy returns rows with the shared columns from PLAN.md section 4. Insert the tabs after Item.
+- Phase 4 (strategies) is built and tested but **not committed**. Commit only when the user asks. See PLAN.md section 11.
+- **Next:** wait for the user's feedback after real use. Phase 5 items (alerts, background collection, positions) are "later". Docker was considered and parked until background collection.
 
 ## Working rules (from the user)
 
@@ -35,6 +36,8 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Then `RE
   - `profile.build()` is the per-item result for phases 3 and 4.
   - `check.py` renders it for the terminal.
 - `settings` holds the Settings tab's field list, `parse()` with validation and `DEFAULT_WATCHED`. `workbook` builds every tab from a `Report`, and `read_inputs()` reads the user's inputs back. `update` handles locks, read-back, fetching, building, saving with a backup, and opening the file.
+- `strategies/`: `Row`, the shared row (its `flagged` field means the price itself is in doubt), and `forge`, `flip` and `craft`. `plans.run()` runs them all. `lists.py` writes them to the Flip, Make and Today tabs.
+- NEU's `constants/enchants.json` is read from the same zip into the `enchant_costs` table.
 - `cli`: the `update`, `check`, `collect` and `status` commands. `update.bat` is the Windows launcher, kept with CRLF line endings by `.gitattributes`.
 - The workbook goes to `outputs/Skyblock.xlsx`, which git ignores.
 - v1 (`bazaar.py`, `session_plan.py`, `bazaar.sqlite3`) is untouched until phase 4 replaces it.

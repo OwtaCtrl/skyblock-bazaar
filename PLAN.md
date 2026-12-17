@@ -1,6 +1,6 @@
 # Plan: SkyBlock trading assistant, version 2
 
-Status: agreed 2026-12-17. All open questions are settled. Phases 0 to 3 are built; phase 4 (strategies) is next.
+Status: agreed 2026-12-17. All open questions are settled. Phases 0 to 4 are built; phase 5 is for later.
 
 ## 1. Why a plan
 
@@ -247,6 +247,21 @@ Each phase ends with something usable.
    2. Active flip.
    3. Patient flip.
    4. Craft.
+
+   *Done 2026-12-17:*
+   - `skyblock/strategies/` holds `forge`, `flip` (active and patient) and `craft`. Each returns rows with the shared columns, and `lists.py` writes them to the Flip, Make and Today tabs.
+   - New settings: Forge slots (7), Forge minutes per job (5), smallest return (1%), active-flip round trip (1 hour), patient-flip minimum (1m), wide spread (50%), and rows per list and on Today.
+   - 149 offline tests. Twenty-four deliberately injected bugs, 12 of them new for phase 4, were all caught. A live update took 8 seconds.
+   - Decisions made while building:
+     - **Material routes:** each Forge input uses the cheapest route whose buy orders fit your order slots. A route either buys the input or crafts it up through single-input recipes, such as Flawed → Fine → Flawless or Enchanted Diamond → Block. On 2026-12-17, crafting Flawed Ruby up costs 4.8m per Perfect, against 9.5m buying Flawless. Rough needs 250 buy orders and drops out, as section 7 predicted. Handling minutes are shown, not priced.
+     - **Forge minutes per job** are added to Forge time. Without them, recipes that take seconds would rank absurdly high. A warning appears when your slots would make more per day than instant buyers take.
+     - **Wide spread:** a flip return above 50% in a market with 10 or more trades an hour on each side is flagged. On 2026-12-17 Enchanted Glowstone sat at 134.7k bid against 390k ask while trading over 700 units an hour. The weekly volume can't have traded at those prices.
+     - **Today shows only rows whose prices aren't in doubt.** Flagged rows stay on the Flip and Make tabs, and Today counts them.
+     - **Book combining** leaves out levels whose anvil experience cost (from NEU's `constants/enchants.json`, read from the same download) at least doubles from the level below. That excludes, for example, Sharpness VI, Life Steal V and Dedication IV, which otherwise showed returns of 2,000% to 3,000%. Ultimate enchantments have no cost entry, so they stay in. This is an inference from the data, not a game rule.
+     - **Fallback names:** products missing from Hypixel's item list, mostly books and essences, get readable names, such as "Ultimate Legion V".
+   - Still open:
+     - Until about a week of daily runs exists, most items have no history, so spikes can't be detected and patient-flip exits rest on today's offer. Rows say so.
+     - Neither the anvil's experience cost nor the time spent handling items is turned into coins.
 5. **Later:**
    - Price alerts for watched items.
    - Background collection on the home PC.

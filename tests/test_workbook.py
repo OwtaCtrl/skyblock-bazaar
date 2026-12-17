@@ -8,11 +8,11 @@ from unittest import mock
 
 from openpyxl import load_workbook
 
-from skyblock import cli, collect, history, hypixel, skytrack, store, update, workbook
+from skyblock import cli, collect, history, hypixel, lists, skytrack, store, update, workbook
 from skyblock.settings import FIELDS, Settings
 from support import FakeNet, load
 
-TABS = ["Today", "Item", "Settings", "Market", "History", "Recipes", "About"]
+TABS = ["Today", "Flip", "Make", "Item", "Settings", "Market", "History", "Recipes", "About"]
 
 
 def rows(sheet):
@@ -77,10 +77,24 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(names, sorted(names, key=str.lower))
         self.assertGreater(len(rows(book["Recipes"])), 1)
         self.assertEqual(len(rows(book["About"])) - 3,
-                         3 + len(workbook.MARKET_COLUMNS) + len(workbook.HISTORY_COLUMNS)
+                         5 + sum(len(spec.columns) for spec in lists.SPECS.values()) + 2
+                         + len(workbook.MARKET_COLUMNS) + len(workbook.HISTORY_COLUMNS)
                          + len(workbook.RECIPE_COLUMNS))
 
+        make = [row[0] for row in rows(book["Make"])]
+        for text in ("Forge", "Material routes", "Crafting and book combining",
+                     "Forge recipes that can't be priced", "Forge Perfect Ruby Gemstone",
+                     "Forge Divan's Drill"):
+            self.assertIn(text, make)
+        self.assertTrue(book["Make"].column_dimensions["K"].hidden)   # details start collapsed
+        flips = [row[0] for row in rows(book["Flip"])]
+        self.assertIn("Active flips", flips)
+        self.assertIn("Patient flips", flips)
+
         today = "\n".join(str(row[0]) for row in rows(book["Today"]))
+        for text in ("Top active flips", "Top patient flips", "Top forge",
+                     "Top crafting and book combining"):
+            self.assertIn(text, today)
         self.assertIn("Cole", today)
         self.assertIn("A Perfect gemstone takes 10h 30m", today)
         # Only the two Ruby gems of the default list are in the fixture.

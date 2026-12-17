@@ -18,11 +18,12 @@ from openpyxl.chart import LineChart, Reference
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from . import history
+from . import history, lists
 from .hypixel import clean_text
 from .fmt import duration
 from .rules import forge_hours, mayor_forge_reduction
 from .settings import FIELDS, SECTIONS, Settings
+from .strategies.plans import Plans
 
 INPUT_FILL = PatternFill("solid", fgColor="FFF2CC")
 TITLE_FONT = Font(bold=True, size=14)
@@ -71,6 +72,7 @@ class Report:
     sources: dict = field(default_factory=dict)    # source -> (fetched_ms, version)
     recipes: list = field(default_factory=list)    # rows from the database
     names: dict = field(default_factory=dict)      # item ID -> name, for recipe inputs
+    plans: Plans = field(default_factory=Plans)    # every strategy's rows
 
 
 @dataclass(frozen=True)
@@ -247,6 +249,8 @@ def build(report):
     book = Workbook()
     today = book.active
     today.title = "Today"
+    flip = book.create_sheet("Flip")
+    make = book.create_sheet("Make")
     item = book.create_sheet("Item")
     settings_sheet = book.create_sheet(SETTINGS)
     market = book.create_sheet("Market")
@@ -260,6 +264,8 @@ def build(report):
     history_rows = write_history(history_sheet, profiles, report)
     write_recipes(recipes, report)
     write_item(item, report, market_rows, history_rows, setting_cells)
+    lists.write_flip(flip, report)
+    lists.write_make(make, report)
     write_today(today, report)
     write_about(about)
     book.active = 0
@@ -594,6 +600,8 @@ def write_today(sheet, report):
             text(warning)
         row += 1
 
+    row = lists.write_today_lists(sheet, row, report)
+
     heading("Mayor")
     mayor = report.mayor
     if mayor:
@@ -618,8 +626,8 @@ def write_today(sheet, report):
 
     heading("Watched items")
     headers = ["Item", "Lowest offer", "Highest order", "vs 3-day", "vs 7-day",
-               "Usual daily move", "Flip profit", "Warnings"]
-    formats = [None, COINS, COINS, PERCENT, PERCENT, PERCENT, COINS, None]
+               "Usual daily move", "Flip profit", "Days of history", "Warnings"]
+    formats = [None, COINS, COINS, PERCENT, PERCENT, PERCENT, COINS, UNITS, None]
     for column, header in enumerate(headers, start=1):
         sheet.cell(row, column, header).font = HEADER_FONT
     row += 1
@@ -631,7 +639,7 @@ def write_today(sheet, report):
         values = [profile.name, profile.ask, profile.bid,
                   _versus(profile.mid, profile.baseline3.mid), profile.deviation,
                   profile.volatility, profile.flip.profit if profile.flip else None,
-                  " ".join(profile.warnings)]
+                  profile.baseline7.days, " ".join(profile.warnings)]
         for column, (value, number_format) in enumerate(zip(values, formats), start=1):
             cell = sheet.cell(row, column, value)
             if number_format:
@@ -650,7 +658,7 @@ def write_today(sheet, report):
                    if fetched_ms else "")
         sheet.cell(row, 4, detail)
         row += 1
-    _widths(sheet, [34, 16, 16, 10, 10, 16, 12, 80])
+    _widths(sheet, [lists.ACTION_WIDTH] + [14] * 7 + [lists.WARNINGS_WIDTH + 30])
     sheet.freeze_panes = "A3"
 
 
@@ -699,17 +707,26 @@ def write_about(sheet):
     for cell in sheet[sheet.max_row]:
         cell.font = HEADER_FONT
     tabs = [
-        ("Today", "", "Warnings, the mayor and Forge times, watched items and data freshness."),
+        ("Today", "", "Warnings, the top rows of every list, the mayor and Forge times, watched "
+                      "items and data freshness."),
+        ("Flip", "", "Active and patient flips."),
+        ("Make", "", "Forge recipes with their material routes, then crafts and book combining."),
         ("Item", "", "Type an item to see its prices, flow, competition, flip and 30-day chart."),
         ("Settings", "", "Your assumptions and watched items. Kept across rebuilds."),
     ]
     for row in tabs:
         sheet.append(list(row))
+    for spec in lists.SPECS.values():
+        for header, _, _, meaning in spec.columns:
+            sheet.append([f"{spec.title}", header, meaning])
+    sheet.append(["Every list", "Warnings", "Market warnings for the item, such as spikes or a "
+                  "thin top, and missing history."])
+    sheet.append(["Every list", "Reason", "What to do, in a sentence."])
     for column in MARKET_COLUMNS:
         sheet.append(["Market", column.header, column.meaning])
     for header, _, meaning, _ in HISTORY_COLUMNS:
         sheet.append(["History", header, meaning])
     for header, _, meaning, _ in RECIPE_COLUMNS:
         sheet.append(["Recipes", header, meaning])
-    _widths(sheet, [12, 24, 120])
+    _widths(sheet, [26, 24, 120])
     sheet.freeze_panes = "A5"

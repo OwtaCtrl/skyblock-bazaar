@@ -99,6 +99,15 @@ CREATE TABLE IF NOT EXISTS mayors (
     current_election TEXT                 -- JSON, NULL outside elections
 );
 
+-- Anvil experience cost per enchantment level, from NEU. A level whose cost jumps
+-- usually drops rather than being made by combining two books.
+CREATE TABLE IF NOT EXISTS enchant_costs (
+    enchantment TEXT NOT NULL,            -- as in Bazaar IDs: ENCHANTMENT_<this>_<level>
+    level INTEGER NOT NULL,
+    xp REAL NOT NULL,
+    PRIMARY KEY (enchantment, level)
+) WITHOUT ROWID;
+
 -- When each source was last fetched, and which version it returned.
 CREATE TABLE IF NOT EXISTS source_state (
     source TEXT NOT NULL,
@@ -191,6 +200,22 @@ def replace_recipes(db, recipes):
             db.executemany("INSERT INTO recipe_inputs VALUES (?, ?, ?)",
                            ((recipe_id, item_id, count)
                             for item_id, count in recipe["inputs"].items()))
+
+
+def replace_enchant_costs(db, costs):
+    with db:
+        db.execute("DELETE FROM enchant_costs")
+        db.executemany("INSERT INTO enchant_costs VALUES (?, ?, ?)",
+                       ((enchantment, level, xp) for enchantment, levels in costs.items()
+                        for level, xp in enumerate(levels, start=1)))
+
+
+def enchant_costs(db):
+    costs = {}
+    for enchantment, level, xp in db.execute(
+            "SELECT enchantment, level, xp FROM enchant_costs ORDER BY enchantment, level"):
+        costs.setdefault(enchantment, {})[level] = xp
+    return costs
 
 
 def save_mayor(db, observed_ms, election):

@@ -64,6 +64,19 @@ def samples(db, product_id, since_ms=0, source=None):
     return list({row[0]: tuple(row) for row in rows}.values())
 
 
+ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+
+
+def fallback_name(product_id):
+    """A readable name for products missing from Hypixel's item list, such as books."""
+    words = product_id.split("_")
+    if words[0] == "ENCHANTMENT" and words[-1].isdigit() and int(words[-1]) < len(ROMAN):
+        return " ".join(word.capitalize() for word in words[1:-1]) + " " + ROMAN[int(words[-1])]
+    if words[0] == "ESSENCE" and len(words) > 1:
+        return " ".join(word.capitalize() for word in words[1:]) + " Essence"
+    return " ".join(word.capitalize() for word in product_id.replace(":", " ").split("_"))
+
+
 def item(db, item_id):
     return db.execute("SELECT * FROM items WHERE item_id = ?", (item_id,)).fetchone()
 
@@ -107,3 +120,27 @@ def resolve(db, text, products):
         more = f" and {len(partial) - 6} more" if len(partial) > 6 else ""
         raise UnknownProduct(f"'{text}' matches several products: {shown}{more}")
     raise UnknownProduct(f"No Bazaar product matches '{text}'")
+
+
+@dataclass(frozen=True)
+class Recipe:
+    recipe_id: int
+    output_id: str
+    kind: str                # forge or crafting
+    output_count: int
+    duration_s: int | None   # Forge base time
+    requirement: str | None
+    inputs: dict             # input ID -> count per recipe
+
+
+def recipes(db, kind=None):
+    """Every stored recipe with its inputs, in a stable order."""
+    query = "SELECT * FROM recipes" + (" WHERE kind = ?" if kind else "") + " ORDER BY recipe_id"
+    found = {row["recipe_id"]: (row, {}) for row in db.execute(query, (kind,) if kind else ())}
+    for recipe_id, input_id, count in db.execute(
+            "SELECT recipe_id, input_id, count FROM recipe_inputs ORDER BY recipe_id, input_id"):
+        if recipe_id in found:
+            found[recipe_id][1][input_id] = count
+    return [Recipe(row["recipe_id"], row["output_id"], row["kind"], row["output_count"],
+                   row["duration_s"], row["requirement"], inputs)
+            for row, inputs in found.values()]

@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 
 from . import collect, http, market, profile, store, workbook
+from .rules import mayor_forge_reduction
+from .strategies import plans
 from .settings import DEFAULT_WATCHED, Settings, parse
 
 DEFAULT_PATH = store.DEFAULT_PATH.parent / "outputs" / "Skyblock.xlsx"
@@ -115,11 +117,17 @@ def build_report(db, inputs, results, now_ms):
     profiles = [profile.build(db, market.stored_book(db, product_id, latest), product_id, 1,
                               settings, now_ms=now_ms)
                 for product_id in products]
+    mayor = latest_mayor(db)
+    names = dict(db.execute("SELECT item_id, name FROM items").fetchall())
+    by_id = {p.product_id: p for p in profiles}
+    strategy_plans = plans.run(
+        by_id, market.recipes(db), settings,
+        mayor_forge_reduction(mayor["perks"]) if mayor else 0.0,
+        {**names, **{p.product_id: p.name for p in profiles}}, store.enchant_costs(db))
     return workbook.Report(
         built_ms=now_ms, settings=settings, inputs=inputs, profiles=profiles, watched=watched,
-        problems=problems + unresolved, results=results, mayor=latest_mayor(db),
-        sources=sources(db), recipes=recipe_rows(db),
-        names=dict(db.execute("SELECT item_id, name FROM items").fetchall()))
+        problems=problems + unresolved, results=results, mayor=mayor, sources=sources(db),
+        recipes=recipe_rows(db), names=names, plans=strategy_plans)
 
 
 def save(book, path):

@@ -41,13 +41,23 @@ The workbook is built for LibreOffice Calc. It also opens in Google Sheets and E
 
 | Tab | What it shows |
 |---|---|
-| **Today** | Warnings, the mayor with the Forge times that apply now, your watched items against their 3-day and 7-day levels, and when each data source was last fetched |
+| **Today** | Warnings, the top rows of every list below, the mayor with the Forge times that apply now, your watched items against their 3-day and 7-day levels, and when each data source was last fetched |
+| **Flip** | Active flips, ranked by hourly profit capacity, and patient flips, ranked by profit per unit at a conservative exit with the highest bid that keeps your minimum profit |
+| **Make** | Forge recipes ranked by coins per Forge-slot hour, every material route for their inputs (such as Flawed gems crafted up into Flawless), crafts and book combining ranked by hourly profit capacity, and the Forge recipes that can't be priced |
 | **Item** | Type an item name or product ID in the yellow cell, and a quantity below it. Shows prices, flow and best-case fill times for that quantity, competition, the flip at #1 and a 30-day chart |
 | **Settings** | Your assumptions, such as tax, order slots and Quick Forge, and your watched items. Edit the yellow cells |
 | **Market** | One row per Bazaar product with every figure above. A clean table to give an AI for one-off questions |
 | **History** | Daily median offer and order per product over the history window |
 | **Recipes** | Every Forge and crafting recipe from NEU, one row per input, with Bazaar prices for inputs and outputs |
 | **About** | What every column on the data tabs means |
+
+**The lists on Flip, Make and Today:**
+- Every list has the same columns: action, the strategy's ranking measure, profit, capital, best-case time, flow, competition, break-even drop, warnings and a one-line reason. Detail columns follow, grouped and collapsed: click **+** above the column letters to show them.
+- Prices assume buy orders and sell offers at #1, after tax. Every time is a best case for someone holding #1.
+- There is no assumed share of the market. The flow and competition columns show how much there is to share.
+- Today shows the top rows whose prices aren't in doubt. A spike, a thin top or a wide spread in a busy market moves a row to the Flip or Make tab only, and Today says how many.
+- Until daily runs have built a week of history, most rows warn that a spike can't be ruled out. Watched items have history from the start.
+- Crystals count as free. Book combining stops at level V. It leaves out enchantments that level up through use, and levels whose anvil cost jumps from the level below, which usually means they only drop. The anvil's experience cost isn't counted.
 
 **Settings:**
 - `update` keeps the Settings tab exactly as you left it.
