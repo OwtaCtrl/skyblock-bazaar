@@ -1,4 +1,4 @@
-"""Daily and intraday price statistics from Skytrack quotes, kept from v1."""
+"""Version 1: daily and intraday price statistics in bazaar.py."""
 
 import json
 import unittest

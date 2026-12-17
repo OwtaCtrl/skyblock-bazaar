@@ -58,6 +58,22 @@ Each `collect` run takes a few seconds and handles each source separately, so on
 | NEU recipes | Checked when older than 20 hours. Downloaded (about 23 MB) only when the repository changed | Forge recipes with base durations, and crafting recipes, with IDs converted to Hypixel's form (`INK_SACK-3` becomes `INK_SACK:3`) |
 | Skytrack | Only for items named with `--skytrack`, when older than 20 hours | About 35 days of 5-minute ask and bid quotes |
 
+Before placing an order, check one item against live prices:
+
+```sh
+.venv/bin/skyblock check perfect ruby -q 7
+.venv/bin/skyblock check DIVAN_POWDER_COATING --offline
+```
+
+`check` accepts a product ID or a name, in full or in part. It prints:
+- Prices: buy-now and sell-now costs for your quantity, and the flip at the #1 spots after tax.
+- Market: trades per hour, best-case fill times while holding #1, competition near the top, and how often the top prices change.
+- History: 3-day and 7-day levels and the usual daily move.
+- Risk: the price fall that erases the profit and how often that happened, the exit floor including the NPC sell price, and the item's Forge time with Quick Forge and the current mayor.
+- Warnings: price spikes or dips, thin listings at the top of the book, missing history, and order-size limits.
+
+Live prices from `check` aren't stored, but the item's Skytrack history is fetched once its stored copy is 20 hours old. The assumptions, such as your 1.125% tax, 21 order slots and 30% Quick Forge, are defaults in `skyblock/settings.py` until the workbook's Settings tab exists.
+
 `--force` refetches everything. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
 
 ## Tests

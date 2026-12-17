@@ -1,4 +1,4 @@
-"""Bazaar snapshot parsing and daily storage, kept from v1."""
+"""Version 1: Bazaar snapshot parsing and daily storage in bazaar.py."""
 
 import copy
 import json

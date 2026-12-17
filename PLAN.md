@@ -213,7 +213,14 @@ Each phase ends with something usable.
      - Full depth is kept for 7 days. Summaries are kept permanently.
      - Skytrack history is fetched only for named items. Phase 3's Settings will hold that list.
      - NEU's older top-level recipe grids (1,874 items) are read along with the `recipes` list.
-2. **Calculations:** the functions in section 7, with tests.
+2. **Calculations:** the functions in section 7, with tests. *Done 2026-12-17:*
+   - Modules: `book` (walking the book, ticks, realistic top), `history` (daily medians, baselines, volatility, move frequency, top-price change rate), `rules` (tax, break-even, Forge time, order and inventory limits, exit floor), `market` (data loading, item lookup by name), `profile` (everything for one item and quantity), `settings` (defaults until phase 3).
+   - `skyblock check ITEM -q N` is the usable result. Live prices aren't stored.
+   - 110 offline tests. Eight deliberately injected bugs were all caught.
+   - Decisions made while building:
+     - Flip prices use the actual top of the book, which is conservative. The "realistic" top, after about 10 minutes of trading, only feeds the thin-top warning, and that warning needs more than one 0.1-coin price step.
+     - Intraday windows end at the sample nearest their target time, within 2.5 minutes. Skytrack's spacing is 300 seconds, give or take about 20.
+     - The exit floor is the larger of the after-tax value of the visible buy orders and the NPC price for the whole quantity. Both are lower bounds.
 3. **Workbook skeleton:** Settings with read-back, Today, Item and the Data tabs. Retire the hand-built workbooks, keeping them only as a layout reference.
 4. **Strategies, one at a time:**
    1. Forge, the most concrete and already checked by you.

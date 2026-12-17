@@ -1,4 +1,4 @@
-"""Command line for version 2: skyblock collect | skyblock status"""
+"""Command line for version 2: skyblock collect | check | status"""
 
 import argparse
 import json
@@ -7,8 +7,9 @@ import time
 from contextlib import closing
 from pathlib import Path
 
+from . import check as checker
 from . import collect as collector
-from . import store
+from . import market, store
 
 
 def run_collect(db, args):
@@ -19,6 +20,18 @@ def run_collect(db, args):
         print(f"{result.source:<{width}}  {prefix}{result.message}")
     # Everything else can run from stored data, but a run without fresh prices is a failure.
     return 0 if results[0].ok else 1
+
+
+def run_check(db, args):
+    try:
+        item, notes = checker.run(db, " ".join(args.item), args.quantity, offline=args.offline)
+    except market.UnknownProduct as error:
+        print(error, file=sys.stderr)
+        return 1
+    for note in notes:
+        print(note, file=sys.stderr)
+    print("\n".join(checker.render(item)))
+    return 0
 
 
 def run_status(db, args):
@@ -71,10 +84,19 @@ def main(argv=None):
                          help="refetch items, recipes and history even if they are fresh")
     collect.set_defaults(run=run_collect)
 
+    check = commands.add_parser("check", help="the full picture for one item, with live prices")
+    check.add_argument("item", nargs="+", help="product ID or name, e.g. PERFECT_RUBY_GEM or perfect ruby")
+    check.add_argument("-q", "--quantity", type=int, default=1, help="units you plan to trade")
+    check.add_argument("--offline", action="store_true",
+                       help="use the newest stored snapshot and skip all network requests")
+    check.set_defaults(run=run_check)
+
     status = commands.add_parser("status", help="show what the database holds")
     status.set_defaults(run=run_status)
 
     args = parser.parse_args(argv)
+    if args.command == "check" and args.quantity < 1:
+        parser.error("--quantity must be at least 1")
     try:
         with closing(store.connect(args.db)) as db:
             return args.run(db, args)
