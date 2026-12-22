@@ -3,7 +3,7 @@
 // side (skyblock/lists.py) holds the same rules: capital_needs and today_selection.
 
 // Python's order for ranked rows: rank high to low, rows without a rank last, then by action.
-function byRank(a, b) {
+export function byRank(a, b) {
   if ((a.rank === null) !== (b.rank === null)) return a.rank === null ? 1 : -1;
   if (a.rank !== b.rank) return b.rank - a.rank;
   return a.action < b.action ? -1 : a.action > b.action ? 1 : 0;

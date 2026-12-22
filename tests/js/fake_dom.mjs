@@ -179,7 +179,8 @@ export function installBrowser(siteFolder) {
   remember.checked = true;
   const body = element("body", {},
     element("header", {}, element("nav", { id: "tabs" }), element("span", { id: "status" }),
-            element("button", { id: "workbook" }), element("button", { id: "lock" })),
+            element("button", { id: "refresh" }), element("button", { id: "workbook" }),
+            element("button", { id: "lock" })),
     element("div", { id: "setup" }),
     element("div", { id: "banner", hidden: "" }),
     element("div", { id: "notice", hidden: "" }),
@@ -190,6 +191,7 @@ export function installBrowser(siteFolder) {
   const storage = new Map();
   const windowListeners = {};
   const fetched = [];
+  const unreachable = new Set();   // addresses whose fetch fails, as when offline
 
   Object.assign(globalThis, {
     Node: FakeNode,
@@ -223,8 +225,12 @@ export function installBrowser(siteFolder) {
     },
     fetch: async (name) => {
       fetched.push(name);
-      const bytes = readFileSync(join(siteFolder, name));
+      if (unreachable.has(name)) throw new TypeError("Failed to fetch");
+      // Hypixel's Bazaar is served from bazaar.json in the site folder, when a test puts one there.
+      const file = name.startsWith("https://api.hypixel.net/") ? "bazaar.json" : name;
+      const bytes = readFileSync(join(siteFolder, file));
       return { ok: true, status: 200,
+               json: async () => JSON.parse(bytes.toString("utf-8")),
                arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset,
                                                            bytes.byteOffset + bytes.byteLength) };
     },
@@ -235,6 +241,7 @@ export function installBrowser(siteFolder) {
     page: () => html.querySelector("#page"),
     byId: (id) => html.querySelector(`#${id}`),
     fetched,
+    unreachable,
     // Goes to a page the way a click on a tab or link does.
     go(hash) {
       globalThis.location.hash = hash;

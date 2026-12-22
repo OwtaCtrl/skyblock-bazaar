@@ -4,6 +4,7 @@ import io
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -11,15 +12,17 @@ import unittest
 from datetime import date
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlsplit
 
 from openpyxl import load_workbook
 
-from skyblock import cli, lists, store, update, website, workbook
+from skyblock import cli, hypixel, lists, store, update, website, workbook
 from support import FakeNet, load
 
 ROOT = Path(__file__).resolve().parent.parent
 JS_TESTS = sorted((ROOT / "tests" / "js").glob("*.test.mjs"))
 PASSWORD = "a test password"
+DAY_MS = 24 * 3600 * 1000
 
 
 def find_node():
@@ -222,6 +225,16 @@ class BuildTest(unittest.TestCase):
             for unsafe in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
                 self.assertNotIn(unsafe, text, name)
 
+    def test_the_page_may_fetch_from_hypixel_and_nowhere_else(self):
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page)[1]
+        rules = {rule.split()[0]: rule.split()[1:] for rule in policy.split(";") if rule.strip()}
+        address = re.search(r'BAZAAR_URL = "([^"]+)"', (self.out / "live.js").read_text())[1]
+        parts = urlsplit(address)
+        self.assertEqual(rules["connect-src"], ["'self'", f"{parts.scheme}://{parts.netloc}"])
+        self.assertEqual(rules["default-src"], ["'self'"])
+        self.assertEqual(parts.scheme, "https")
+
     @unittest.skipUnless(NODE, "Node.js is not installed")
     def test_the_browser_code_opens_what_python_sealed(self):
         def run(password):
@@ -261,13 +274,25 @@ class BuildTest(unittest.TestCase):
         item = next(p for p in self.report.profiles
                     if sum(p.name.lower() in name.lower() for name in names) == 1)
         forge = next(p for p in self.report.profiles if p.forge_hours)
+        # For the Refresh button: Hypixel five minutes later, with a higher top buy order on the
+        # Item page's item and twice the weekly trading on the top flip, so its reason changes.
+        payload = load("hypixel_bazaar.json")
+        payload["lastUpdated"] += 5 * 60_000
+        live_bid = round(item.bid * 1.02, 1)
+        payload["products"][item.product_id]["sell_summary"].append(
+            {"amount": 10, "pricePerUnit": live_bid, "orders": 1})
+        status = payload["products"][self.report.plans.active[0].product_id]["quick_status"]
+        status["buyMovingWeek"] *= 2
+        status["sellMovingWeek"] *= 2
+        (self.out / "bazaar.json").write_text(json.dumps(payload))
         (self.out / "expected.json").write_text(json.dumps({
             "snapshot_ms": max(p.book.snapshot_ms for p in self.report.profiles),
             "item_id": item.product_id, "item_name": item.name,
             "market_rows": len(self.report.profiles), "small_capital": "2m",
             "forge_item": forge.product_id, "forge_hours_on": forge.forge_hours,
             "forge_hours_off": next(p.forge_hours for p in self.without.profiles
-                                    if p.product_id == forge.product_id)}))
+                                    if p.product_id == forge.product_id),
+            "live_bid": live_bid, "live_snapshot_ms": payload["lastUpdated"]}))
         try:
             result = subprocess.run(
                 [NODE, "--test", "--test-reporter=tap", *map(str, JS_TESTS)],
@@ -275,8 +300,127 @@ class BuildTest(unittest.TestCase):
                 env={**os.environ, "SITE_DIR": str(self.out), "SITE_PASSWORD": PASSWORD})
         finally:
             (self.out / "expected.json").unlink()
+            (self.out / "bazaar.json").unlink()
         self.assertEqual(result.returncode, 0, result.stdout[-4000:] + result.stderr[-2000:])
         self.assertIn("# skipped 0", result.stdout)
+
+
+def live_cases_db():
+    """The fixture with the shared live-refresh cases (fixtures/live_cases.json) added:
+    their products in the Bazaar download, their history as daily samples."""
+    cases = load("live_cases.json")
+    payload = load("hypixel_bazaar.json")
+    payload["products"].update(cases["products"])
+    db = store.connect(":memory:")
+    net = FakeNet()
+    net.json[hypixel.BAZAAR_URL] = payload
+    now = payload["lastUpdated"] + 60_000
+    with tempfile.TemporaryDirectory() as folder:
+        update.run(db, Path(folder) / "Skyblock.xlsx", now_ms=now, log=lambda line: None,
+                   fetch_json=net.fetch_json, fetch_bytes=net.fetch_bytes, sleep=lambda s: None)
+    for product, samples in cases["history"].items():
+        store.save_samples(db, product, "hypixel",
+                           [(payload["lastUpdated"] - days * DAY_MS, ask, bid)
+                            for days, ask, bid in samples])
+    return db, now, payload
+
+
+class LiveRefreshTest(unittest.TestCase):
+    """web/live.js must recalculate exactly what Python builds from the same Bazaar data."""
+
+    @classmethod
+    def setUpClass(cls):
+        db, now, payload = live_cases_db()
+        cls.report = update.build_report(db, workbook.Inputs(), [], now)
+        db.close()
+        cls.data = json.loads(json.dumps(website.export(cls.report)))
+        cls.by_id = {row[0]: row for row in cls.data["market"]["rows"]}
+        cls.warnings = {row[0]: row[-1] for row in cls.data["market"]["rows"]}
+        cls.js = None
+        if NODE:
+            with tempfile.TemporaryDirectory() as folder:
+                out = Path(folder) / "site"
+                website.build(cls.report, out, PASSWORD)
+                (out / "bazaar.json").write_text(json.dumps(payload))
+                result = subprocess.run([NODE, str(ROOT / "tests" / "js" / "live_check.mjs"),
+                                         str(out), PASSWORD],
+                                        capture_output=True, text=True, timeout=120)
+            assert result.returncode == 0, result.stderr
+            cls.js = json.loads(result.stdout)
+
+    def rows(self, name):
+        return {row["product_id"]: row for row in self.data["lists"][name]["rows"]}
+
+    def test_the_cases_reach_every_branch(self):
+        # So the comparison below covers them: if a fixture change loses one, this says so.
+        self.assertEqual(self.data["market"]["columns"][-1]["header"], "Warnings")
+        for skipped in ("LIVE_BAD_LEVEL", "LIVE_NEGATIVE_COUNT", "LIVE_NO_QUICK_STATUS"):
+            self.assertNotIn(skipped, self.by_id)
+        expected = {"LIVE_THIN_TOP": ["Thin top of the sell side", "Thin top of the buy side"],
+                    "LIVE_WIDE_SPREAD": ["Wide spread"], "LIVE_LOSING": ["loses money after tax"],
+                    "LIVE_EXPENSIVE": ["would pass the 1.00b limit"],
+                    "ENCHANTED_DIAMOND": ["Price spike"], "DIVAN_POWDER_COATING": ["Price dip"],
+                    "SLIMERALD": ["No buy orders"], "SOLAR_PANEL": ["No sell offers"],
+                    "ENCHANTMENT_CAYENNE_1": ["No sell offers", "No buy orders"]}
+        for product, texts in expected.items():
+            for text in texts:
+                self.assertIn(text, self.warnings[product], product)
+        active, patient = self.rows("active"), self.rows("patient")
+        self.assertIn("Buy order at 12.3, sell offer at 14.5.", active["LIVE_HALF_ROUNDING"]["reason"])
+        self.assertIn("sell offer at 1.12m.", active["LIVE_TIE_COINS"]["reason"])
+        self.assertTrue(active["LIVE_WIDE_SPREAD"]["highlight"])
+        self.assertTrue(active["LIVE_THIN_TOP"]["flagged"])
+        self.assertIn("No price history, so the exit is today's offer alone.",
+                      patient["LIVE_EXPENSIVE"]["warnings"])
+        self.assertIn("Best case 7.0 days", patient["LIVE_SLOW_PATIENT"]["reason"])
+        exit_at = self.data["lists"]["patient"]["detail_columns"]
+        exit_at = [column["header"] for column in exit_at].index("Conservative exit")
+        self.assertEqual(patient["ENDSTONE_IDOL"]["details"][exit_at], 20800000.0)
+        self.assertTrue(patient["DIVAN_POWDER_COATING"]["flagged"])
+        # Ten minutes of instant buys use up exactly the first level, and the next level is
+        # only one tick away, which isn't a thin top.
+        headers = [column["header"] for column in self.data["market"]["columns"]]
+        one_tick = dict(zip(headers, self.by_id["LIVE_ONE_TICK"]))
+        self.assertEqual((one_tick["Realistic offer"], one_tick["Realistic order"]), (5.1, 3.9))
+        self.assertNotIn("Thin top", one_tick["Warnings"])
+        # A round trip of exactly the one-hour limit still counts as active.
+        self.assertEqual(active["LIVE_HOUR_EXACT"]["values"][3], 60.0)
+        trend = dict(zip(headers, self.by_id["LIVE_TREND"]))
+        self.assertNotAlmostEqual(trend["vs 3-day"], trend["vs 7-day"])
+        # An exit of 1e9 / 7: Python's float // says 6 units fit under the 1b limit, not 7.
+        units = [column["header"] for column in self.data["lists"]["patient"]["detail_columns"]]
+        units = units.index("Units under the sell-offer limit")
+        self.assertEqual(patient["LIVE_SEVENTH"]["details"][units], 6.0)
+        # Two products with the same name and book rank exactly equal; they come out in
+        # product ID order, though the download lists them the other way round.
+        order = [row["product_id"] for row in self.data["lists"]["active"]["rows"]]
+        self.assertEqual(active["LIVE_ESSENCE"]["action"], active["ESSENCE_LIVE"]["action"])
+        self.assertEqual(active["LIVE_ESSENCE"]["rank"], active["ESSENCE_LIVE"]["rank"])
+        self.assertEqual(order.index("ESSENCE_LIVE") + 1, order.index("LIVE_ESSENCE"))
+        self.assertLess(list(load("live_cases.json")["products"]).index("LIVE_ESSENCE"),
+                        list(load("live_cases.json")["products"]).index("ESSENCE_LIVE"))
+
+    @unittest.skipUnless(NODE, "Node.js is not installed")
+    def test_every_market_figure_matches(self):
+        headers = [column["header"] for column in self.data["market"]["columns"]]
+        self.assertEqual(len(self.js["market"]), len(self.data["market"]["rows"]))
+        for python, js in zip(self.data["market"]["rows"], self.js["market"]):
+            for header, expected, actual in zip(headers, python, js):
+                self.assertEqual(actual, expected, f"{python[0]}: {header}")
+
+    @unittest.skipUnless(NODE, "Node.js is not installed")
+    def test_every_flip_matches(self):
+        for name in ("active", "patient"):
+            python, js = self.data["lists"][name]["rows"], self.js[name]
+            self.assertEqual([row["action"] for row in js], [row["action"] for row in python], name)
+            for expected, actual in zip(python, js):
+                for field in expected:
+                    self.assertEqual(actual[field], expected[field],
+                                     f"{name}: {expected['action']}: {field}")
+
+    @unittest.skipUnless(NODE, "Node.js is not installed")
+    def test_malformed_products_are_skipped_and_counted(self):
+        self.assertEqual((self.js["skipped"], self.js["missing"], self.js["unknown"]), (3, 0, 0))
 
 
 class SiteCommandTest(unittest.TestCase):

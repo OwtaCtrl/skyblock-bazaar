@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.hypixel.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>SkyBlock Bazaar</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -16,6 +16,7 @@
   <nav id="tabs" class="when-unlocked"></nav>
   <span id="status" class="when-unlocked"></span>
   <span class="tools when-unlocked">
+    <button id="refresh" type="button" title="Fetch the Bazaar from Hypixel now and recalculate the flips and the Market. Forge, crafts and history stay from the latest run. About 0.5 MB.">Refresh prices</button>
     <button id="workbook" type="button" title="Download these figures as an .xlsx workbook (settings.toml as it is, no capital limit)">Workbook</button>
     <button id="lock" type="button" title="Forget the password on this computer and lock the page">Lock</button>
   </span>

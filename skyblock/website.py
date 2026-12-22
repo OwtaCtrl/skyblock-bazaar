@@ -34,8 +34,9 @@ ITERATIONS = 600_000
 NONCE_BYTES = 12
 PASSWORD_ENV = "SITE_PASSWORD"
 WEB = Path(__file__).resolve().parent / "web"
-PAGES = ["index.html", "style.css", "app.js", "lock.js", "format.js", "item.js", "lists.js"]
-DATA_VERSION = 2
+PAGES = ["index.html", "style.css", "app.js", "lock.js", "format.js", "item.js", "lists.js",
+         "live.js"]
+DATA_VERSION = 3
 
 # Number formats from the workbook, as the names the pages use (web/format.js).
 FORMATS = {None: "text", lists.COINS: "int", lists.UNITS: "int", workbook.COINS: "one",
@@ -193,6 +194,10 @@ def export(report, without_quick_forge=None):
                          "meaning": column.meaning} for column in workbook.MARKET_COLUMNS],
             "rows": [[column.value(p) for column in workbook.MARKET_COLUMNS] for p in profiles],
         },
+        # For live refresh (web/live.js): the 3-day and 7-day midpoints, which the Market
+        # columns don't carry. Every other history figure is a Market column.
+        "baseline_mids": {p.product_id: [p.baseline3.mid, p.baseline7.mid] for p in profiles
+                          if p.baseline3.mid is not None or p.baseline7.mid is not None},
         "history": {
             "days": [day.isoformat() for day in sorted(window)],
             "items": {p.product_id: [[day, figures.ask, figures.bid, figures.mid, figures.samples]

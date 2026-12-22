@@ -1,0 +1,680 @@
+{
+ "about": "Shared live-refresh cases (PLAN.md phase 5, step 5). tests/test_website.py merges 'products' into hypixel_bazaar.json and adds 'history' as daily price samples [days before the snapshot, ask, bid]. Python builds the site from that data and web/live.js recalculates it from the same Bazaar data; every figure and sentence must match. Made-up data.",
+ "products": {
+  "LIVE_HALF_ROUNDING": {
+   "product_id": "LIVE_HALF_ROUNDING",
+   "buy_summary": [
+    {
+     "amount": 50000,
+     "pricePerUnit": 14.65,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 50000,
+     "pricePerUnit": 12.25,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_HALF_ROUNDING",
+    "buyVolume": 50000,
+    "buyOrders": 1,
+    "sellVolume": 50000,
+    "sellOrders": 1,
+    "buyMovingWeek": 100800,
+    "sellMovingWeek": 100800
+   }
+  },
+  "LIVE_THIN_TOP": {
+   "product_id": "LIVE_THIN_TOP",
+   "buy_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 100.0,
+     "orders": 1
+    },
+    {
+     "amount": 50000,
+     "pricePerUnit": 120.0,
+     "orders": 3
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 90.0,
+     "orders": 1
+    },
+    {
+     "amount": 50000,
+     "pricePerUnit": 70.0,
+     "orders": 4
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_THIN_TOP",
+    "buyVolume": 50005,
+    "buyOrders": 2,
+    "sellVolume": 50005,
+    "sellOrders": 2,
+    "buyMovingWeek": 100800,
+    "sellMovingWeek": 100800
+   }
+  },
+  "LIVE_WIDE_SPREAD": {
+   "product_id": "LIVE_WIDE_SPREAD",
+   "buy_summary": [
+    {
+     "amount": 10000,
+     "pricePerUnit": 300.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 10000,
+     "pricePerUnit": 100.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_WIDE_SPREAD",
+    "buyVolume": 10000,
+    "buyOrders": 1,
+    "sellVolume": 10000,
+    "sellOrders": 1,
+    "buyMovingWeek": 8400,
+    "sellMovingWeek": 8400
+   }
+  },
+  "LIVE_EXPENSIVE": {
+   "product_id": "LIVE_EXPENSIVE",
+   "buy_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 1500000000.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 1200000000.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_EXPENSIVE",
+    "buyVolume": 1,
+    "buyOrders": 1,
+    "sellVolume": 1,
+    "sellOrders": 1,
+    "buyMovingWeek": 20,
+    "sellMovingWeek": 20
+   }
+  },
+  "LIVE_TIE_COINS": {
+   "product_id": "LIVE_TIE_COINS",
+   "buy_summary": [
+    {
+     "amount": 40,
+     "pricePerUnit": 1125000.1,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 40,
+     "pricePerUnit": 1000000.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_TIE_COINS",
+    "buyVolume": 40,
+    "buyOrders": 1,
+    "sellVolume": 40,
+    "sellOrders": 1,
+    "buyMovingWeek": 840,
+    "sellMovingWeek": 840
+   }
+  },
+  "LIVE_SAME_PRICES": {
+   "product_id": "LIVE_SAME_PRICES",
+   "buy_summary": [
+    {
+     "amount": 40,
+     "pricePerUnit": 5.2,
+     "orders": 1
+    },
+    {
+     "amount": 10,
+     "pricePerUnit": 5.0,
+     "orders": 1
+    },
+    {
+     "amount": 30,
+     "pricePerUnit": 5.04,
+     "orders": 2
+    },
+    {
+     "amount": 20,
+     "pricePerUnit": 5.0,
+     "orders": 2
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 15,
+     "pricePerUnit": 4.6,
+     "orders": 1
+    },
+    {
+     "amount": 25,
+     "pricePerUnit": 4.8,
+     "orders": 3
+    },
+    {
+     "amount": 5,
+     "pricePerUnit": 4.8,
+     "orders": 1
+    },
+    {
+     "amount": 35,
+     "pricePerUnit": 4.77,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_SAME_PRICES",
+    "buyVolume": 100,
+    "buyOrders": 4,
+    "sellVolume": 80,
+    "sellOrders": 4,
+    "buyMovingWeek": 50000,
+    "sellMovingWeek": 60000
+   }
+  },
+  "LIVE_SLOW_PATIENT": {
+   "product_id": "LIVE_SLOW_PATIENT",
+   "buy_summary": [
+    {
+     "amount": 3,
+     "pricePerUnit": 50000000.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 2,
+     "pricePerUnit": 40000000.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_SLOW_PATIENT",
+    "buyVolume": 3,
+    "buyOrders": 1,
+    "sellVolume": 2,
+    "sellOrders": 1,
+    "buyMovingWeek": 2,
+    "sellMovingWeek": 2
+   }
+  },
+  "LIVE_LOSING": {
+   "product_id": "LIVE_LOSING",
+   "buy_summary": [
+    {
+     "amount": 500,
+     "pricePerUnit": 100.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 500,
+     "pricePerUnit": 99.9,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_LOSING",
+    "buyVolume": 500,
+    "buyOrders": 1,
+    "sellVolume": 500,
+    "sellOrders": 1,
+    "buyMovingWeek": 50000,
+    "sellMovingWeek": 50000
+   }
+  },
+  "LIVE_BAD_LEVEL": {
+   "product_id": "LIVE_BAD_LEVEL",
+   "buy_summary": [
+    {
+     "amount": 0,
+     "pricePerUnit": 10.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 9.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_BAD_LEVEL",
+    "buyVolume": 0,
+    "buyOrders": 1,
+    "sellVolume": 5,
+    "sellOrders": 1,
+    "buyMovingWeek": 100,
+    "sellMovingWeek": 100
+   }
+  },
+  "LIVE_NEGATIVE_COUNT": {
+   "product_id": "LIVE_NEGATIVE_COUNT",
+   "buy_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 10.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 9.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_NEGATIVE_COUNT",
+    "buyVolume": -1,
+    "buyOrders": 1,
+    "sellVolume": 5,
+    "sellOrders": 1,
+    "buyMovingWeek": 100,
+    "sellMovingWeek": 100
+   }
+  },
+  "LIVE_NO_QUICK_STATUS": {
+   "product_id": "LIVE_NO_QUICK_STATUS",
+   "buy_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 10.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 5,
+     "pricePerUnit": 9.0,
+     "orders": 1
+    }
+   ]
+  },
+  "LIVE_ONE_TICK": {
+   "product_id": "LIVE_ONE_TICK",
+   "buy_summary": [
+    {
+     "amount": 100,
+     "pricePerUnit": 5.0,
+     "orders": 1
+    },
+    {
+     "amount": 50000,
+     "pricePerUnit": 5.1,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 100,
+     "pricePerUnit": 4.0,
+     "orders": 1
+    },
+    {
+     "amount": 50000,
+     "pricePerUnit": 3.9,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_ONE_TICK",
+    "buyVolume": 50100,
+    "buyOrders": 2,
+    "sellVolume": 50100,
+    "sellOrders": 2,
+    "buyMovingWeek": 100800,
+    "sellMovingWeek": 100800
+   }
+  },
+  "LIVE_HOUR_EXACT": {
+   "product_id": "LIVE_HOUR_EXACT",
+   "buy_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 200.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 150.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_HOUR_EXACT",
+    "buyVolume": 10,
+    "buyOrders": 1,
+    "sellVolume": 10,
+    "sellOrders": 1,
+    "buyMovingWeek": 336,
+    "sellMovingWeek": 336
+   }
+  },
+  "LIVE_TREND": {
+   "product_id": "LIVE_TREND",
+   "buy_summary": [
+    {
+     "amount": 1000,
+     "pricePerUnit": 110.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 1000,
+     "pricePerUnit": 100.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_TREND",
+    "buyVolume": 1000,
+    "buyOrders": 1,
+    "sellVolume": 1000,
+    "sellOrders": 1,
+    "buyMovingWeek": 16800,
+    "sellMovingWeek": 16800
+   }
+  },
+  "LIVE_SEVENTH": {
+   "product_id": "LIVE_SEVENTH",
+   "buy_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 150000000.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 1,
+     "pricePerUnit": 100000000.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_SEVENTH",
+    "buyVolume": 1,
+    "buyOrders": 1,
+    "sellVolume": 1,
+    "sellOrders": 1,
+    "buyMovingWeek": 168,
+    "sellMovingWeek": 168
+   }
+  },
+  "LIVE_ESSENCE": {
+   "product_id": "LIVE_ESSENCE",
+   "buy_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 300.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 150.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "LIVE_ESSENCE",
+    "buyVolume": 10,
+    "buyOrders": 1,
+    "sellVolume": 10,
+    "sellOrders": 1,
+    "buyMovingWeek": 336,
+    "sellMovingWeek": 336
+   }
+  },
+  "ESSENCE_LIVE": {
+   "product_id": "ESSENCE_LIVE",
+   "buy_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 300.0,
+     "orders": 1
+    }
+   ],
+   "sell_summary": [
+    {
+     "amount": 10,
+     "pricePerUnit": 150.0,
+     "orders": 1
+    }
+   ],
+   "quick_status": {
+    "productId": "ESSENCE_LIVE",
+    "buyVolume": 10,
+    "buyOrders": 1,
+    "sellVolume": 10,
+    "sellOrders": 1,
+    "buyMovingWeek": 336,
+    "sellMovingWeek": 336
+   }
+  }
+ },
+ "history": {
+  "ENCHANTED_DIAMOND": [
+   [
+    1,
+    1039.5,
+    940.5
+   ],
+   [
+    2,
+    1060.5,
+    959.5
+   ],
+   [
+    3,
+    1039.5,
+    940.5
+   ],
+   [
+    4,
+    1060.5,
+    959.5
+   ],
+   [
+    5,
+    1039.5,
+    940.5
+   ],
+   [
+    6,
+    1060.5,
+    959.5
+   ],
+   [
+    7,
+    1039.5,
+    940.5
+   ],
+   [
+    8,
+    1060.5,
+    959.5
+   ],
+   [
+    9,
+    1039.5,
+    940.5
+   ],
+   [
+    10,
+    1060.5,
+    959.5
+   ]
+  ],
+  "DIVAN_POWDER_COATING": [
+   [
+    1,
+    71640000.0,
+    67660000.0
+   ],
+   [
+    2,
+    72360000.0,
+    68340000.0
+   ],
+   [
+    3,
+    71640000.0,
+    67660000.0
+   ],
+   [
+    4,
+    72360000.0,
+    68340000.0
+   ],
+   [
+    5,
+    71640000.0,
+    67660000.0
+   ],
+   [
+    6,
+    72360000.0,
+    68340000.0
+   ],
+   [
+    7,
+    71640000.0,
+    67660000.0
+   ],
+   [
+    8,
+    72360000.0,
+    68340000.0
+   ],
+   [
+    9,
+    71640000.0,
+    67660000.0
+   ],
+   [
+    10,
+    72360000.0,
+    68340000.0
+   ]
+  ],
+  "ENDSTONE_IDOL": [
+   [
+    1,
+    20800000.0,
+    19500000.0
+   ],
+   [
+    2,
+    20800000.0,
+    19500000.0
+   ],
+   [
+    3,
+    20800000.0,
+    19500000.0
+   ]
+  ],
+  "LIVE_TREND": [
+   [
+    1,
+    115.0,
+    105.0
+   ],
+   [
+    2,
+    115.0,
+    105.0
+   ],
+   [
+    3,
+    115.0,
+    105.0
+   ],
+   [
+    4,
+    90.0,
+    80.0
+   ],
+   [
+    5,
+    90.0,
+    80.0
+   ],
+   [
+    6,
+    90.0,
+    80.0
+   ],
+   [
+    7,
+    90.0,
+    80.0
+   ],
+   [
+    8,
+    90.0,
+    80.0
+   ],
+   [
+    9,
+    90.0,
+    80.0
+   ],
+   [
+    10,
+    90.0,
+    80.0
+   ]
+  ],
+  "LIVE_SEVENTH": [
+   [
+    1,
+    142857142.85714287,
+    140000000.0
+   ],
+   [
+    2,
+    142857142.85714287,
+    140000000.0
+   ],
+   [
+    3,
+    142857142.85714287,
+    140000000.0
+   ]
+  ]
+ }
+}

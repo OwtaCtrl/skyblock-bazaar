@@ -266,7 +266,7 @@ Each phase ends with something usable.
      - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
      - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
      - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
-5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 4 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
+5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 5 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
 
    **Account and repository**
    - A public repository, `skyblock-bazaar`, on the user's private GitHub account. Account names and this laptop's git setup are kept in the git-ignored `LOCAL.md`, never in tracked files.
@@ -361,6 +361,20 @@ Each phase ends with something usable.
    - The site now carries every row of every list (about 2,100 on real data), because a capital can bring rows below the old cut-off of 50 into view. `data.bin` grew from about 330 kB to 610 kB.
    - The cut to "Rows per list" and Today's selection moved into the page (`web/lists.js`), and Python checks the result against `lists.today_selection` and the workbook's rows on every test run. Material routes follow the Forge rows on show.
    - 15 planted bugs were all caught; 177 tests pass. The workbook's routes were compared before and after the change and are identical.
+
+   *Step 5 done 2026-12-22:*
+   - **Refresh prices** in the header fetches the Bazaar from Hypixel in the browser and recalculates the active and patient flips (Flip and Today), the Market's price columns and the Item page. The status line and the Flip, Today and Market pages say the prices are live. A failed fetch leaves the run's prices and says why. After a refresh the button rests 20 seconds.
+   - `web/live.js` ports the Bazaar parsing, the price parts of an item's profile (flip, realistic prices, highlights and flags), the Market columns that change with prices, and both flip strategies. Everything else comes from the run's export, which now also carries each item's 3-day and 7-day midpoint.
+   - Items missing from a download keep the run's figures. Items new to the Bazaar wait for the next run, which gives them a name and history. The page says how many of each there were.
+   - Python and JavaScript differ in small ways that the port copies:
+     - Python rounds exact halves to even, so 1.125m reads "1.12m".
+     - Python's float `//` can differ from a plain division: an exit of 1e9/7 fits 6 units under the 1b limit, not 7.
+     - Products are taken in product ID order, as the job reads them, because two real products share a name.
+   - Shared cases: `tests/fixtures/live_cases.json` holds made-up products and history that reach every branch. Python builds a site from them, `tests/js/live_check.mjs` recalculates it with the page's code, and every Market figure and every flip field, sentences included, must be equal.
+   - On real data, the latest local snapshot was rebuilt as a download (2,263 items). Every Market cell and all 1,334 active and 259 patient flips matched exactly, in the same order. The page tests also pass on that real-data site.
+   - The page's security policy allows connections only to the page itself and to `https://api.hypixel.net`, and a test ties it to the address in `live.js`.
+   - 21 of 22 planted bugs were caught. The one missed rewrote `days7 === 0` as `!days7`, which can't change a result because the value is always a whole number. 182 tests pass.
+   - Like the rest of the site, the fetch hasn't run in a real browser yet. The fake browser can't enforce cross-site rules or the security policy. Hypixel's cross-site header was checked on 2026-12-22.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 

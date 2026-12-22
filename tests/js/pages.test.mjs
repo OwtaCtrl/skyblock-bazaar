@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { before, test } from "node:test";
 
 import { format } from "../../skyblock/web/format.js";
+import { refresh } from "../../skyblock/web/live.js";
 import { deriveKey, readData } from "../../skyblock/web/lock.js";
 import { installBrowser } from "./fake_dom.mjs";
 
@@ -124,7 +125,7 @@ test("the Market page filters and sorts", { skip }, async () => {
   const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
   browser.go("#market");
   const page = browser.page();
-  assert.ok(page.textContent.includes(`${expected.market_rows} items.`));
+  assert.ok(page.textContent.includes(`${format(expected.market_rows, "int")} items`));   // "." or ", showing…"
   const filter = page.querySelector("input");
   filter.value = expected.item_name.toLowerCase();
   await filter.dispatch("input");
@@ -237,4 +238,52 @@ test("material routes follow the Forge rows on show", async () => {
   const fewer = routesTable()?.querySelectorAll("tbody tr").length ?? 0;
   assert.ok(fewer < data.routes.rows.length, "routes of left-out Forge rows are gone");
   await setCapital("");
+});
+
+test("Refresh prices recalculates the flips and the Market from Hypixel", async () => {
+  const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  const data = await readData(await deriveKey(password), readFileSync(join(folder, "data.bin")));
+  const fresh = refresh(data, JSON.parse(readFileSync(join(folder, "bazaar.json"), "utf-8")));
+  const [before, after] = [data.lists.active.rows[0], fresh.lists.active.rows[0]];
+  assert.equal(after.product_id, before.product_id, "the download keeps the top flip on top");
+  assert.notEqual(after.reason, before.reason, "the download changes the top flip");
+  const button = browser.byId("refresh");
+  const label = button.textContent;
+  const realTimeout = globalThis.setTimeout;
+  const pauses = [];
+  globalThis.setTimeout = (callback, ms) => { pauses.push({ callback, ms }); return 0; };
+  try {
+    browser.unreachable.add("https://api.hypixel.net/v2/skyblock/bazaar");
+    await button.click();
+    assert.ok(!browser.byId("notice").hidden);
+    assert.match(browser.byId("notice").textContent, /Live prices couldn't be fetched: Failed to fetch/);
+    assert.match(browser.byId("status").textContent, /^Prices from/);
+    assert.deepEqual(pauses.map((pause) => pause.ms), [0], "a failed fetch can be retried at once");
+    pauses.shift().callback();
+    assert.equal(button.disabled, false);
+    browser.unreachable.clear();
+    await button.click();
+    assert.deepEqual(pauses.map((pause) => pause.ms), [20000], "20 seconds between refreshes");
+    assert.equal(button.disabled, true);
+    pauses.shift().callback();
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, label);
+  } finally {
+    globalThis.setTimeout = realTimeout;
+  }
+  assert.ok(browser.byId("notice").hidden, browser.byId("notice").textContent);
+  assert.match(browser.byId("status").textContent, /^Live flip prices from .+; the rest from /);
+  browser.go(`#item/${encodeURIComponent(expected.item_id)}`);
+  assert.ok(browser.page().textContent.includes(format(expected.live_bid, "one")),
+            "the Item page shows the new top buy order");
+  browser.go("#flip");
+  assert.match(browser.page().textContent, /Flips use live prices from/);
+  assert.ok(browser.page().textContent.includes(after.reason), "the Flip page shows the live flips");
+  assert.ok(!browser.page().textContent.includes(before.reason), "and not the run's");
+  assertClean(browser.page().textContent, "live flips");
+  browser.go("#market");
+  assert.match(browser.page().textContent, /live from/);
+  assertClean(browser.page().textContent, "live market");
+  browser.go("#today");
+  assertClean(browser.page().textContent, "live today");
 });

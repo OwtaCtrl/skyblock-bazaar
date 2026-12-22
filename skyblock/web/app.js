@@ -6,8 +6,10 @@ import { deriveKey, openSealed, readData, WrongKey } from "./lock.js";
 import { age, compact, format, isNumeric, localTime, parseCoins } from "./format.js";
 import { chartSeries, columnIndex, findProduct, itemLines } from "./item.js";
 import { viewList } from "./lists.js";
+import { BAZAAR_URL, refresh } from "./live.js";
 
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
+const REFRESH_PAUSE_MS = 20000;   // between live refreshes, to go easy on Hypixel's API
 const STALE_HOURS = 8;
 const MARKET_LIMIT = 500;
 const HISTORY_LIMIT = 1000;
@@ -28,7 +30,8 @@ const view = { marketFilter: "", marketSort: null, marketDescending: true, histo
 const storedCapital = parseCoins(localStorage.getItem("capital"));
 const choices = { capital: Number.isNaN(storedCapital) ? null : storedCapital,
                   quickForge: localStorage.getItem("quick-forge") !== "off" };
-let marketWithoutQuickForge = null;
+let switchedMarket = null;   // {base, table}: a Market table with the Quick Forge switch applied
+let live = null;             // the latest live refresh (web/live.js), until the page reloads
 
 // Building elements ------------------------------------------------------------------------
 
@@ -195,8 +198,10 @@ async function downloadWorkbook(event) {
 
 function showStatus() {
   const snapshot = data.snapshot_ms;
-  document.getElementById("status").textContent =
-    `Prices from ${localTime(snapshot)} (${age(snapshot)} ago)`;
+  document.getElementById("status").textContent = live
+    ? `Live flip prices from ${localTime(live.snapshot_ms)} (${age(live.snapshot_ms)} ago); ` +
+      `the rest from ${localTime(snapshot)}`
+    : `Prices from ${localTime(snapshot)} (${age(snapshot)} ago)`;
   const banner = document.getElementById("banner");
   const hours = (Date.now() - snapshot) / 3600000;
   banner.hidden = !(hours > STALE_HOURS);
@@ -243,6 +248,7 @@ function render() {
 const withoutQuickForge = () => Boolean(data.without_quick_forge) && !choices.quickForge;
 
 function listData(name) {
+  if (live && live.lists[name]) return live.lists[name];
   return name === "forge" && withoutQuickForge() ? data.without_quick_forge.forge : data.lists[name];
 }
 
@@ -257,18 +263,53 @@ function mayorData() {
 }
 
 // The Market table with the Forge hours that match the Quick Forge switch.
+// The Market table: live prices after a refresh, with Forge hours matching the switch.
 function currentMarket() {
-  if (!withoutQuickForge()) return data.market;
-  if (!marketWithoutQuickForge) {
-    const column = columnIndex(data.market);
+  const base = live ? live.market : data.market;
+  if (!withoutQuickForge()) return base;
+  if (switchedMarket?.base !== base) {
+    const column = columnIndex(base);
     const hours = data.without_quick_forge.forge_hours;
-    marketWithoutQuickForge = { columns: data.market.columns, rows: data.market.rows.map((row) => {
+    switchedMarket = { base, table: { columns: base.columns, rows: base.rows.map((row) => {
       const copy = row.slice();
       copy[column["Forge hours"]] = hours[row[column["Product ID"]]] ?? null;
       return copy;
-    }) };
+    }) } };
   }
-  return marketWithoutQuickForge;
+  return switchedMarket.table;
+}
+
+// Fetches the Bazaar from Hypixel and recalculates the flips and the Market with it.
+async function refreshPrices(event) {
+  const button = event.currentTarget;
+  button.disabled = true;
+  const label = button.textContent;
+  button.textContent = "Refreshing…";
+  let pause = 0;
+  try {
+    const response = await fetch(BAZAAR_URL, { cache: "no-store", credentials: "omit" });
+    if (!response.ok) throw new Error(`Hypixel answered HTTP ${response.status}`);
+    live = refresh(data, await response.json());
+    pause = REFRESH_PAUSE_MS;
+    document.getElementById("notice").hidden = true;
+    showStatus();
+    render();
+  } catch (error) {
+    notice(`Live prices couldn't be fetched: ${error.message}. The page still shows the run's ` +
+           `prices.`);
+  } finally {
+    button.textContent = label;
+    setTimeout(() => { button.disabled = false; }, pause);
+  }
+}
+
+function liveNote() {
+  if (!live) return "";
+  const parts = [`Flips use live prices from ${localTime(live.snapshot_ms)}.`];
+  if (live.missing) parts.push(`${plural(live.missing, "item")} missing from that download ` +
+                               `keep the run's prices.`);
+  if (live.unknown) parts.push(`${plural(live.unknown, "new item")} will appear after the next run.`);
+  return parts.join(" ");
 }
 
 function showSetup() {
@@ -385,6 +426,7 @@ function todayPage() {
     parts.push(el("section", { class: "warning-box" }, el("h2", {}, "Warnings"),
                   el("ul", {}, data.warnings.map((warning) => el("li", {}, warning)))));
   }
+  if (live) parts.push(note(liveNote()));
   if (data.settings.today_rows) {
     const lists = ["active", "patient", "forge", "craft"]
       .map((name) => [name, listData(name), listView(name)]);
@@ -439,7 +481,7 @@ function mayorSection() {
 function flipPage() {
   return [el("h1", {}, "Flip"),
           note("Buy with a buy order at #1 and sell with a sell offer at #1. Every time is a best " +
-               "case. Hover over a column heading for what it means."),
+               "case. Hover over a column heading for what it means. " + liveNote()),
           listSection("active"), listSection("patient")];
 }
 
@@ -718,7 +760,9 @@ function marketPage() {
   filter.addEventListener("input", () => { view.marketFilter = filter.value; draw(); });
   draw();
   return [el("h1", {}, "Market"),
-          note("Every Bazaar product. Click a heading to sort; hover over it for what it means."),
+          note("Every Bazaar product. Click a heading to sort; hover over it for what it means." +
+               (live ? ` Prices, flow and competition are live from ${localTime(live.snapshot_ms)}.`
+                     : "")),
           el("div", { class: "controls" }, filter, picker), summary, holder];
 }
 
@@ -788,6 +832,11 @@ function aboutPage() {
            el("a", { href: "https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO",
                      rel: "noopener noreferrer" }, "NotEnoughUpdates repository"),
            ", MIT licence (the full notice is at the bottom of every page)."),
+        el("li", {}, "Refresh prices fetches the Bazaar from the Hypixel API in your browser and " +
+                     "recalculates the flips, the Market and the Item page with it, using the " +
+                     "same rules as the scheduled job. Baselines, the usual daily move, change " +
+                     "rates, Forge and crafts stay from the latest run. Reload the page to go " +
+                     "back to the run's prices."),
         el("li", {}, "Not affiliated with or endorsed by Hypixel."))),
   ];
 }
@@ -801,6 +850,7 @@ async function start() {
   document.getElementById("login").addEventListener("submit", login);
   document.getElementById("lock").addEventListener("click", lock);
   document.getElementById("workbook").addEventListener("click", downloadWorkbook);
+  document.getElementById("refresh").addEventListener("click", refreshPrices);
   window.addEventListener("hashchange", render);
   const remembered = await rememberedKey().catch(() => undefined);
   if (!remembered) return;
