@@ -134,4 +134,4 @@ The tests run offline against saved API responses in `tests/fixtures`, using a f
 
 Version 1 (`bazaar.py` and `session_plan.py`) was retired on 2026-12-17. Its code is in git history up to commit `9580e38`. Its database is kept, outside git, as `outputs/v1/bazaar.sqlite3`. Its one snapshot from 2026-12-14 was copied into `skyblock.sqlite3` as Hypixel price history. Its hand-built workbooks in `outputs/first-market-workbook` are kept only as a layout reference.
 
-Collector heartbeat (updated weekly by the scheduled job): 2026-12-22
+Collector heartbeat (updated weekly by the scheduled job): 2026-12-15
