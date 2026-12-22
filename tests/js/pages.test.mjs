@@ -78,6 +78,7 @@ test("list tables show each figure under its own heading", { skip }, async () =>
   const table = browser.page().querySelector("table");
   assert.deepEqual(table.querySelectorAll("thead th").map((cell) => cell.textContent),
                    ["Action", ...list.columns.map((c) => c.header), "Warnings", "Reason"]);
+  assert.ok(table.parent.classList.contains("tall"), "long lists keep their headings in view");
   const cells = table.querySelectorAll("tbody tr")[0].querySelectorAll("td").map((c) => c.textContent);
   const row = list.rows[0];
   assert.deepEqual(cells, [row.action, ...row.values.map((v, i) => format(v, list.columns[i].format)),

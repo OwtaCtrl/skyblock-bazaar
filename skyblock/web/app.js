@@ -85,7 +85,7 @@ function valueCell(value, kind) {
 
 // A plain table. `link(row)` makes the first cell a link to that item page.
 function dataTable(columns, rows, link = null) {
-  return el("div", { class: "scroll" }, el("table", {},
+  return el("div", { class: "scroll tall" }, el("table", {},
     el("thead", {}, el("tr", {}, columns.map(headerCell))),
     el("tbody", {}, rows.map((row) => el("tr", {}, row.map((value, index) =>
       index === 0 && link
@@ -376,7 +376,7 @@ function quickForgeNote(name) {
 
 function listTable(list, rows, { reason = true, details = false } = {}) {
   const extra = details ? list.detail_columns : [];
-  return el("div", { class: "scroll" }, el("table", { class: "list" },
+  return el("div", { class: "scroll tall" }, el("table", { class: "list" },
     el("thead", {}, el("tr", {},
       el("th", {}, "Action"), list.lead ? headerCell(list.lead) : null, list.columns.map(headerCell),
       el("th", { title: "Market warnings for the item, such as spikes or a thin top." }, "Warnings"),

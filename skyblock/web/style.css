@@ -157,7 +157,8 @@ main > section, main section.chart-section { margin-top: 24px; }
   border: 1px solid var(--border);
   border-radius: 4px;
 }
-.scroll.tall { max-height: 75vh; }
+/* Long tables scroll inside a box no taller than the window, so their headings stay in view. */
+.scroll.tall { max-height: calc(100vh - 120px); }
 
 table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td {
