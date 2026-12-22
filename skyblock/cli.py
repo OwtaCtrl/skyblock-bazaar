@@ -1,7 +1,8 @@
-"""Command line for version 2: skyblock update | check | collect | status | vault | heartbeat"""
+"""Command line for version 2: skyblock update | check | collect | status | site | vault | heartbeat"""
 
 import argparse
 import json
+import os
 import sys
 import time
 from contextlib import closing
@@ -10,7 +11,8 @@ from pathlib import Path
 
 from . import check as checker
 from . import collect as collector
-from . import config, heartbeat, market, store, vault
+from . import config, heartbeat, market, store, vault, website
+from .workbook import Inputs
 from . import update as updater
 
 
@@ -37,6 +39,26 @@ def run_collect(db, args):
         print(f"Warning: {problem}")
     # Everything else can run from stored data, but a run without fresh prices is a failure.
     return 0 if results[0].ok else 1
+
+
+def run_site(db, args):
+    if market.latest_snapshot_ms(db) is None:
+        print("Error: no Bazaar prices are stored yet, so there is nothing to build.", file=sys.stderr)
+        return 1
+    raw, watched, problems = config.read(args.settings)
+    report = updater.build_report(db, Inputs(settings=raw, watched=watched), [],
+                                  int(time.time() * 1000))
+    report.problems[:0] = problems
+    try:
+        sizes = website.build(report, args.out, os.environ.get(website.PASSWORD_ENV))
+    except website.SiteError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    print(f"Site written to {args.out}: " + ", ".join(f"{name} {size / 1e3:,.0f} kB"
+                                                     for name, size in sizes.items()))
+    for problem in report.problems:
+        print(f"Warning: {problem}")
+    return 0
 
 
 def run_vault(args):
@@ -168,6 +190,13 @@ def main(argv=None):
 
     status = commands.add_parser("status", help="show what the database holds")
     status.set_defaults(run=run_status)
+
+    site = commands.add_parser("site", help="build the password-protected website into a folder, "
+                                             "with the password in SITE_PASSWORD")
+    site.add_argument("out", type=Path, help="the folder to write, e.g. _site")
+    site.add_argument("--settings", type=Path, default=config.DEFAULT_PATH,
+                      help="settings file (default: settings.toml in the project folder)")
+    site.set_defaults(run=run_site)
 
     packer = commands.add_parser("vault", help="encrypt or decrypt the database file with the "
                                                "key in DB_KEY (used by the GitHub job)")

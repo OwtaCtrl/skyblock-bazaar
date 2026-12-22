@@ -174,6 +174,63 @@ MARKET_COLUMNS = [
            "spikes, empty sides.", 80),
 ]
 
+
+# The Item tab and the website's Item page share this layout: sections of
+# (name, label, source, number format, note). A source is a Market column header
+# or a figure derived from the quantity: ("per", line) divides the quantity by that
+# line's value ("no trades" at zero), ("times", line) multiplies it, and ("orders",)
+# is the buy orders the quantity needs.
+ITEM_LAYOUT = [
+    ("Prices", [
+        ("ask", "Lowest sell offer", "Lowest offer", COINS, None),
+        ("bid", "Highest buy order", "Highest order", COINS, None),
+        ("realistic_ask", "Realistic offer", "Realistic offer", COINS,
+         "After the thin-top window of instant buys"),
+        ("realistic_bid", "Realistic order", "Realistic order", COINS,
+         "After the thin-top window of instant sells"),
+        ("ask3", "3-day offer", "3-day offer", COINS, None),
+        ("bid3", "3-day order", "3-day order", COINS, None),
+        ("ask7", "7-day offer", "7-day offer", COINS, None),
+        ("bid7", "7-day order", "7-day order", COINS, None),
+        ("vs3", "vs 3-day", "vs 3-day", PERCENT, "Today's midpoint"),
+        ("vs7", "vs 7-day", "vs 7-day", PERCENT, None),
+        ("move", "Usual daily move", "Usual daily move", PERCENT, None),
+    ]),
+    ("Flow for your quantity", [
+        ("buys", "Instant buys per hour", "Instant buys/h", RATE, "Your sell offers fill from these"),
+        ("sells", "Instant sells per hour", "Instant sells/h", RATE, "Your buy orders fill from these"),
+        ("buy_time", "Buy-order time (hours)", ("per", "sells"), DECIMAL,
+         "Best case: holding #1 and taking every instant sell"),
+        ("sell_time", "Sell-offer time (hours)", ("per", "buys"), DECIMAL,
+         "Best case: holding #1 and taking every instant buy"),
+        ("orders", "Buy orders needed", ("orders",), UNITS, "Against your order slots on Settings"),
+        ("cost", "Cost at the highest order", ("times", "bid"), COINS,
+         "For an exact fill price, run: skyblock check ITEM -q QUANTITY"),
+    ]),
+    ("Competition", [
+        ("offers_top", "Sell offers at the top", "Offers at top", UNITS, None),
+        ("offers_1", "Sell offers within 1%", "Offers within 1%", UNITS, None),
+        ("orders_top", "Buy orders at the top", "Orders at top", UNITS, None),
+        ("orders_1", "Buy orders within 1%", "Orders within 1%", UNITS, None),
+        ("ask_changes", "Offer changes per hour", "Offer changes/h", RATE,
+         "Last 7 days, from 5-minute quotes. A lower bound"),
+        ("bid_changes", "Order changes per hour", "Order changes/h", RATE, None),
+    ]),
+    ("Flip at #1", [
+        ("profit", "Profit per unit", "Flip profit", COINS,
+         "After tax, 0.1 inside the top order and offer"),
+        ("profit_total", "Profit for your quantity", ("times", "profit"), COINS, None),
+        ("return", "Return", "Flip return", PERCENT, None),
+        ("break_even", "Break-even drop", "Break-even drop", PERCENT,
+         "How far the sale price can fall first"),
+        ("npc", "NPC sell price", "NPC sell price", COINS, "Untaxed; some are placeholders"),
+        ("forge", "Forge hours for you", "Forge hours", DECIMAL, None),
+    ]),
+    ("Warnings", [
+        ("warnings", "Market", "Warnings", None, None),
+    ]),
+]
+
 HISTORY_COLUMNS = [
     ("Product ID", None, "Hypixel's Bazaar product ID.", 30),
     ("Name", None, "Item name.", 30),
@@ -478,66 +535,23 @@ def write_item(sheet, report, market_last, history_last, setting_cells):
     def derived(expression):
         return f'=IF($B$6="","",IFERROR({expression},"n/a"))'
 
-    section("Prices")
-    line("ask", "Lowest sell offer", lookup("Lowest offer"), COINS)
-    line("bid", "Highest buy order", lookup("Highest order"), COINS)
-    line("realistic_ask", "Realistic offer", lookup("Realistic offer"), COINS,
-         "After the thin-top window of instant buys")
-    line("realistic_bid", "Realistic order", lookup("Realistic order"), COINS,
-         "After the thin-top window of instant sells")
-    line("ask3", "3-day offer", lookup("3-day offer"), COINS)
-    line("bid3", "3-day order", lookup("3-day order"), COINS)
-    line("ask7", "7-day offer", lookup("7-day offer"), COINS)
-    line("bid7", "7-day order", lookup("7-day order"), COINS)
-    line("vs3", "vs 3-day", lookup("vs 3-day"), PERCENT, "Today's midpoint")
-    line("vs7", "vs 7-day", lookup("vs 7-day"), PERCENT)
-    line("move", "Usual daily move", lookup("Usual daily move"), PERCENT)
-    row += 1
-
     q = f"${QUANTITY_CELL[0]}${QUANTITY_CELL[1:]}"
-    section("Flow for your quantity")
-    line("buys", "Instant buys per hour", lookup("Instant buys/h"), RATE,
-         "Your sell offers fill from these")
-    line("sells", "Instant sells per hour", lookup("Instant sells/h"), RATE,
-         "Your buy orders fill from these")
-    line("buy_time", "Buy-order time (hours)",
-         derived(f'IF({cells["sells"]}>0,{q}/{cells["sells"]},"no trades")'), DECIMAL,
-         "Best case: holding #1 and taking every instant sell")
-    line("sell_time", "Sell-offer time (hours)",
-         derived(f'IF({cells["buys"]}>0,{q}/{cells["buys"]},"no trades")'), DECIMAL,
-         "Best case: holding #1 and taking every instant buy")
-    line("orders", "Buy orders needed",
-         derived(f'ROUNDUP({q}/{setting_cells["max_units_per_buy_order"]},0)'), UNITS,
-         "Against your order slots on Settings")
-    line("cost", "Cost at the highest order", derived(f'{q}*{cells["bid"]}'), COINS,
-         "For an exact fill price, run: skyblock check ITEM -q QUANTITY")
-    row += 1
-
-    section("Competition")
-    line("offers_top", "Sell offers at the top", lookup("Offers at top"), UNITS)
-    line("offers_1", "Sell offers within 1%", lookup("Offers within 1%"), UNITS)
-    line("orders_top", "Buy orders at the top", lookup("Orders at top"), UNITS)
-    line("orders_1", "Buy orders within 1%", lookup("Orders within 1%"), UNITS)
-    line("ask_changes", "Offer changes per hour", lookup("Offer changes/h"), RATE,
-         "Last 7 days, from 5-minute quotes. A lower bound")
-    line("bid_changes", "Order changes per hour", lookup("Order changes/h"), RATE)
-    row += 1
-
-    section("Flip at #1")
-    line("profit", "Profit per unit", lookup("Flip profit"), COINS,
-         "After tax, 0.1 inside the top order and offer")
-    line("profit_total", "Profit for your quantity", derived(f'{q}*{cells["profit"]}'), COINS)
-    line("return", "Return", lookup("Flip return"), PERCENT)
-    line("break_even", "Break-even drop", lookup("Break-even drop"), PERCENT,
-         "How far the sale price can fall first")
-    line("npc", "NPC sell price", lookup("NPC sell price"), COINS, "Untaxed; some are placeholders")
-    line("forge", "Forge hours for you", lookup("Forge hours"), DECIMAL)
-    row += 1
-
-    section("Warnings")
-    line("warnings", "Market", lookup("Warnings", blank="None"))
-    sheet.cell(row - 1, 2).alignment = Alignment(horizontal="left")
-
+    for title, item_lines in ITEM_LAYOUT:
+        section(title)
+        for name, label, source, number_format, note in item_lines:
+            if isinstance(source, str):
+                formula = lookup(source, blank="None" if name == "warnings" else "n/a")
+            elif source[0] == "per":
+                formula = derived(f'IF({cells[source[1]]}>0,{q}/{cells[source[1]]},"no trades")')
+            elif source[0] == "times":
+                formula = derived(f"{q}*{cells[source[1]]}")
+            else:
+                formula = derived(f'ROUNDUP({q}/{setting_cells["max_units_per_buy_order"]},0)')
+            line(name, label, formula, number_format, note)
+        if title == "Warnings":
+            sheet.cell(row - 1, 2).alignment = Alignment(horizontal="left")
+        else:
+            row += 1
     # Chart data: daily medians for the chosen item, looked up from History.
     days = history_days(report)
     key_range = f"History!$H$2:$H${max(history_last, 2)}"
@@ -626,21 +640,12 @@ def write_today(sheet, report):
     row += 1
 
     heading("Watched items")
-    headers = ["Item", "Lowest offer", "Highest order", "vs 3-day", "vs 7-day",
-               "Usual daily move", "Flip profit", "Days of history", "Warnings"]
-    formats = [None, COINS, COINS, PERCENT, PERCENT, PERCENT, COINS, UNITS, None]
+    headers = [header for header, _ in WATCHED_COLUMNS]
+    formats = [number_format for _, number_format in WATCHED_COLUMNS]
     for column, header in enumerate(headers, start=1):
         sheet.cell(row, column, header).font = HEADER_FONT
     row += 1
-    by_id = {p.product_id: p for p in report.profiles}
-    for _, product_id in report.watched:
-        profile = by_id.get(product_id)
-        if not profile:
-            continue
-        values = [profile.name, profile.ask, profile.bid,
-                  _versus(profile.mid, profile.baseline3.mid), profile.deviation,
-                  profile.volatility, profile.flip.profit if profile.flip else None,
-                  profile.baseline7.days, " ".join(profile.warnings)]
+    for values in watched_rows(report):
         for column, (value, number_format) in enumerate(zip(values, formats), start=1):
             cell = sheet.cell(row, column, value)
             if number_format:
@@ -661,6 +666,25 @@ def write_today(sheet, report):
         row += 1
     _widths(sheet, [lists.ACTION_WIDTH] + [14] * 7 + [lists.WARNINGS_WIDTH + 30])
     sheet.freeze_panes = "A3"
+
+
+WATCHED_COLUMNS = [("Item", None), ("Lowest offer", COINS), ("Highest order", COINS),
+                   ("vs 3-day", PERCENT), ("vs 7-day", PERCENT), ("Usual daily move", PERCENT),
+                   ("Flip profit", COINS), ("Days of history", UNITS), ("Warnings", None)]
+
+
+def watched_rows(report):
+    """One row of WATCHED_COLUMNS values per watched item that is on the Bazaar."""
+    by_id = {p.product_id: p for p in report.profiles}
+    rows = []
+    for _, product_id in report.watched:
+        profile = by_id.get(product_id)
+        if profile:
+            rows.append([profile.name, profile.ask, profile.bid,
+                         _versus(profile.mid, profile.baseline3.mid), profile.deviation,
+                         profile.volatility, profile.flip.profit if profile.flip else None,
+                         profile.baseline7.days, " ".join(profile.warnings)])
+    return rows
 
 
 def _clock(hours):
@@ -707,7 +731,15 @@ def write_about(sheet):
     sheet.append(["Tab", "Column", "Meaning"])
     for cell in sheet[sheet.max_row]:
         cell.font = HEADER_FONT
-    tabs = [
+    for row in about_rows():
+        sheet.append(list(row))
+    _widths(sheet, [26, 24, 120])
+    sheet.freeze_panes = "A5"
+
+
+def about_rows():
+    """(tab, column, meaning) rows explaining every tab and column, for About pages."""
+    rows = [
         ("Today", "", "Warnings, the top rows of every list, the mayor and Forge times, watched "
                       "items and data freshness."),
         ("Flip", "", "Active and patient flips."),
@@ -715,19 +747,13 @@ def write_about(sheet):
         ("Item", "", "Type an item to see its prices, flow, competition, flip and 30-day chart."),
         ("Settings", "", "Your assumptions and watched items. Kept across rebuilds."),
     ]
-    for row in tabs:
-        sheet.append(list(row))
     for spec in lists.SPECS.values():
         for header, _, _, meaning in spec.columns:
-            sheet.append([f"{spec.title}", header, meaning])
-    sheet.append(["Every list", "Warnings", "Market warnings for the item, such as spikes or a "
-                  "thin top, and missing history."])
-    sheet.append(["Every list", "Reason", "What to do, in a sentence."])
-    for column in MARKET_COLUMNS:
-        sheet.append(["Market", column.header, column.meaning])
-    for header, _, meaning, _ in HISTORY_COLUMNS:
-        sheet.append(["History", header, meaning])
-    for header, _, meaning, _ in RECIPE_COLUMNS:
-        sheet.append(["Recipes", header, meaning])
-    _widths(sheet, [26, 24, 120])
-    sheet.freeze_panes = "A5"
+            rows.append((spec.title, header, meaning))
+    rows.append(("Every list", "Warnings", "Market warnings for the item, such as spikes or a "
+                 "thin top, and missing history."))
+    rows.append(("Every list", "Reason", "What to do, in a sentence."))
+    rows += [("Market", column.header, column.meaning) for column in MARKET_COLUMNS]
+    rows += [("History", header, meaning) for header, _, meaning, _ in HISTORY_COLUMNS]
+    rows += [("Recipes", header, meaning) for header, _, meaning, _ in RECIPE_COLUMNS]
+    return rows

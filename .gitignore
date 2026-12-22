@@ -14,3 +14,5 @@ outputs/
 LOCAL.md
 # Packed (encrypted) databases
 *.sqlite3.enc
+# The built website (skyblock site site)
+/site/

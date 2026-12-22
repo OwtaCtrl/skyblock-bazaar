@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SkyBlock Bazaar</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <span class="brand">SkyBlock Bazaar</span>
+  <nav id="tabs" class="when-unlocked"></nav>
+  <span id="status" class="when-unlocked"></span>
+  <span class="tools when-unlocked">
+    <button id="workbook" type="button" title="Download these figures as an .xlsx workbook">Workbook</button>
+    <button id="lock" type="button" title="Forget the password on this computer and lock the page">Lock</button>
+  </span>
+</header>
+<div id="banner" class="banner" role="alert" hidden></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<main id="page">
+  <form id="login" class="login">
+    <h1>SkyBlock Bazaar</h1>
+    <p>The figures on this site are encrypted. Enter the password to see them.</p>
+    <label>Password <input id="password" type="password" autocomplete="current-password" required autofocus></label>
+    <label class="check"><input id="remember" type="checkbox" checked> Remember on this computer</label>
+    <button type="submit">Unlock</button>
+    <p id="login-message" class="note" role="status"></p>
+    <noscript><p>This site needs JavaScript.</p></noscript>
+  </form>
+</main>
+<footer>
+  <p>Not affiliated with or endorsed by Hypixel. Prices from the public Hypixel API, 5-minute price history from Skytrack, recipes from the NotEnoughUpdates repository.</p>
+  <details>
+    <summary>NotEnoughUpdates repository licence</summary>
+    <pre>MIT License
+
+Copyright (c) 2020 Moulberry
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+  </details>
+</footer>
+</body>
+</html>

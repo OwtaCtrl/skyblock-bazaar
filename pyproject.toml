@@ -17,3 +17,6 @@ skyblock = "skyblock.cli:main"
 
 [tool.setuptools]
 packages = ["skyblock", "skyblock.strategies"]
+
+[tool.setuptools.package-data]
+skyblock = ["web/*"]

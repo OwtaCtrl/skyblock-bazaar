@@ -16,6 +16,14 @@ WATCHED_KEY = "watched_items"
 
 def load(path=DEFAULT_PATH):
     """(Settings, watched item texts, problems). A missing file raises FileNotFoundError."""
+    raw, watched, problems = read(path)
+    parsed, more = settings.parse(raw)
+    return parsed, watched, problems + more
+
+
+def read(path=DEFAULT_PATH):
+    """(raw values of the known settings, watched item texts, problems), unparsed, as the
+    workbook's Settings tab gives them to update.build_report."""
     path = Path(path)
     try:
         raw = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -36,5 +44,4 @@ def load(path=DEFAULT_PATH):
     unknown = sorted(set(raw) - set(settings.FIELDS))
     if unknown:
         problems.append(f"{path.name}: unknown setting(s) {', '.join(unknown)} are ignored.")
-    parsed, more = settings.parse({key: value for key, value in raw.items() if key in settings.FIELDS})
-    return parsed, watched, problems + more
+    return {key: value for key, value in raw.items() if key in settings.FIELDS}, watched, problems

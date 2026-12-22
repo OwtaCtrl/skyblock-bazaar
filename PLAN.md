@@ -1,6 +1,6 @@
 # Plan: SkyBlock trading assistant, version 2
 
-Status: agreed 2026-12-17. Phases 0 to 4 are built, and version 1 is retired. Phase 5, agreed 2026-12-22, moves collection to GitHub and replaces the workbook with a private website. Where sections 2, 5 and 12 describe the workbook routine, phase 5 in section 11 takes precedence.
+Status: agreed 2026-12-17. Phases 0 to 4 are built, and version 1 is retired. Phase 5, agreed 2026-12-22, moves collection to GitHub and replaces the workbook with a private website; its steps 1 to 3 are built. Where sections 2, 5 and 12 describe the workbook routine, phase 5 in section 11 takes precedence.
 
 ## 1. Why a plan
 
@@ -266,7 +266,7 @@ Each phase ends with something usable.
      - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
      - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
      - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
-5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Not started.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
+5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 3 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
 
    **Account and repository**
    - A public repository, `skyblock-bazaar`, on the user's private GitHub account. Account names and this laptop's git setup are kept in the git-ignored `LOCAL.md`, never in tracked files.
@@ -340,6 +340,16 @@ Each phase ends with something usable.
    - New dependency: `cryptography`, which step 3 also needs for the site's encryption.
    - Checked with three runs started by hand. All succeeded, and each took about a minute. The fourth copy triggered removal of the oldest. A backdated heartbeat line made the bot commit, and a queued run started from the same backdated commit added no second commit. The log shows step results and counts, never prices or secrets.
    - The packed file grows by about 0.8 MB per run, almost all of it order books. It levels off once those reach 14 days, at about 45 MB plus slow growth.
+
+   *Step 3 done 2026-12-22:*
+   - New module `website` exports everything the pages show as JSON, encrypts it into `data.bin` and the workbook into `workbook.bin`, and copies the pages from `skyblock/web`. New command: `site FOLDER`. The workflow builds the site after saving the database, then a second job publishes it on GitHub Pages.
+   - Run order changed from the plan: the database is saved *before* the site is built, so a website failure never loses the new data. The previous site then stays up.
+   - The salt is fixed rather than random, so the browser can keep the derived key (stored as a non-extractable key in IndexedDB) and still open the next run's files. The salt is unique to this site, so tables precomputed for other sites don't apply, and the password's strength makes guessing impractical either way.
+   - To keep the workbook and the site from drifting, the Item layout (`workbook.ITEM_LAYOUT`), the About rows, the watched-item columns and the Make tab's routes are now shared data used by both. The workbook was compared cell by cell before and after: only the build time differed.
+   - Pages: Today, Flip, Make, Item, Market, History and About, plus Lock and the workbook download. Data is inserted only as text, never as HTML, and the page sets a strict Content-Security-Policy. The Market page shows 12 columns by default, with a picker for the rest, and at most 500 rows; the History page shows the watched items until a filter is typed.
+   - The Item chart follows the dataviz reference palette's first two colours (offer blue, order orange), with direct labels, a crosshair readout that also works with the arrow keys, and a table view.
+   - Tests: Python checks the encryption, the export and the command. Node runs the page code against a site Python built, with a small fake browser: it logs in, opens every page, and checks headings line up with figures and that no page shows "undefined" or "NaN". It caught a real bug before release: the first login would have failed after unlocking. 16 planted bugs were all caught.
+   - Not checked in a real browser before release, because none is installed on this laptop. The user's first visit is the visual check.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 

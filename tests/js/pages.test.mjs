@@ -1,0 +1,167 @@
+// Runs the real page script against a site that Python built (tests/test_website.py sets
+// SITE_DIR and SITE_PASSWORD): logs in, opens every page and checks what they say.
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { before, test } from "node:test";
+
+import { format } from "../../skyblock/web/format.js";
+import { deriveKey, readData } from "../../skyblock/web/lock.js";
+import { installBrowser } from "./fake_dom.mjs";
+
+const folder = process.env.SITE_DIR;
+const password = process.env.SITE_PASSWORD;
+const skip = folder && password ? false : "needs SITE_DIR and SITE_PASSWORD (run tests/test_website.py)";
+let browser;
+
+// Text no page should ever show: signs of a missing field or a bad calculation.
+function assertClean(text, where) {
+  for (const bad of ["undefined", "NaN", "[object ", "Infinity", "couldn't be drawn"]) {
+    assert.ok(!text.includes(bad), `${where} shows "${bad}"`);
+  }
+}
+
+async function submitPassword(value) {
+  browser.byId("password").value = value;
+  const realInterval = globalThis.setInterval;
+  globalThis.setInterval = () => 0;   // the header clock would keep Node running
+  try {
+    await browser.byId("login").dispatch("submit");
+  } finally {
+    globalThis.setInterval = realInterval;
+  }
+}
+
+before(async () => {
+  if (skip) return;
+  browser = installBrowser(folder);
+  await import("../../skyblock/web/app.js");
+  await new Promise((resolve) => setTimeout(resolve, 10));   // the remembered-key check
+});
+
+test("a wrong password is refused and nothing is shown", { skip }, async () => {
+  await submitPassword("not the password");
+  assert.equal(browser.byId("login-message").textContent, "Wrong password.");
+  assert.ok(!browser.body.classList.contains("unlocked"));
+  assert.ok(browser.byId("login"), "the login form is still there");
+});
+
+test("the right password unlocks every page", { skip }, async () => {
+  await submitPassword(password);
+  assert.ok(browser.body.classList.contains("unlocked"), browser.byId("login-message")?.textContent);
+  assert.deepEqual(browser.byId("tabs").querySelectorAll("a").map((link) => link.textContent),
+                   ["Today", "Flip", "Make", "Item", "Market", "History", "About"]);
+  assert.match(browser.byId("status").textContent, /^Prices from \d{4}-\d\d-\d\d \d\d:\d\d \(.+ ago\)$/);
+  for (const page of ["today", "flip", "make", "item", "market", "history", "about"]) {
+    browser.go(`#${page}`);
+    const text = browser.page().textContent;
+    assert.ok(text.length > 200, `${page} is nearly empty`);
+    assertClean(text, page);
+    const active = browser.byId("tabs").querySelectorAll(".active");
+    assert.deepEqual(active.map((link) => link.dataset.page), [page]);
+    for (const table of browser.page().querySelectorAll("table")) {
+      const headers = table.querySelectorAll("thead th").length;
+      if (!headers) continue;   // label-and-value tables, as on the Item page
+      for (const row of table.querySelectorAll("tbody tr")) {
+        assert.equal(row.querySelectorAll("td").length, headers, `${page}: a row and its headers differ`);
+      }
+    }
+  }
+});
+
+test("list tables show each figure under its own heading", { skip }, async () => {
+  const data = await readData(await deriveKey(password), readFileSync(join(folder, "data.bin")));
+  const list = data.lists.active;
+  browser.go("#flip");
+  const table = browser.page().querySelector("table");
+  assert.deepEqual(table.querySelectorAll("thead th").map((cell) => cell.textContent),
+                   ["Action", ...list.columns.map((c) => c.header), "Warnings", "Reason"]);
+  const cells = table.querySelectorAll("tbody tr")[0].querySelectorAll("td").map((c) => c.textContent);
+  const row = list.rows[0];
+  assert.deepEqual(cells, [row.action, ...row.values.map((v, i) => format(v, list.columns[i].format)),
+                           row.warnings, row.reason]);
+});
+
+test("Today has the lists, mayor, watched items and data ages", { skip }, () => {
+  browser.go("#today");
+  const text = browser.page().textContent;
+  for (const heading of ["Top active flips", "Top patient flips", "Top forge", "Mayor",
+                         "Watched items", "Data", "Bazaar prices"]) {
+    assert.ok(text.includes(heading), `Today lacks ${heading}`);
+  }
+});
+
+test("the stale warning shows only for old prices", { skip }, () => {
+  const data = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  const old = Date.now() - data.snapshot_ms > 8 * 3600000;
+  assert.equal(browser.byId("banner").hidden, !old);
+  if (old) assert.match(browser.byId("banner").textContent, /^These prices are .+ old\./);
+});
+
+test("the Item page shows the figures and a chart for an item", { skip }, async () => {
+  const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  browser.go(`#item/${encodeURIComponent(expected.item_id)}`);
+  const page = browser.page();
+  const text = page.textContent;
+  assert.ok(text.includes(expected.item_name), text.slice(0, 300));
+  assert.ok(text.includes("Lowest sell offer") && text.includes("Buy orders needed"));
+  const chart = page.querySelector("svg");
+  assert.ok(chart, "no chart");
+  assert.equal(chart.querySelectorAll(".end-label").length, 2);
+  await chart.dispatch("focus");
+  assert.match(page.querySelector(".tooltip").textContent, /^\d{4}-\d\d-\d\d.*Lowest offer.*Highest order$/);
+  await chart.dispatch("keydown", { key: "ArrowLeft" });
+  assertClean(page.textContent, "item tooltip");
+});
+
+test("an unknown item says so", { skip }, () => {
+  browser.go("#item/NOT_A_REAL_ITEM");
+  assert.ok(browser.page().textContent.includes("No Bazaar item has that name or product ID"));
+});
+
+test("the Market page filters and sorts", { skip }, async () => {
+  const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  browser.go("#market");
+  const page = browser.page();
+  assert.ok(page.textContent.includes(`${expected.market_rows} items.`));
+  const filter = page.querySelector("input");
+  filter.value = expected.item_name.toLowerCase();
+  await filter.dispatch("input");
+  assert.ok(page.textContent.includes("1 item."), "filtering by name");
+  filter.value = "";
+  await filter.dispatch("input");
+  const profit = page.querySelectorAll("th").find((cell) => cell.textContent === "Flip profit");
+  await profit.click();
+  const sorted = page.querySelectorAll("th").find((cell) => cell.textContent.startsWith("Flip profit"));
+  assert.equal(sorted.textContent, "Flip profit ▼");
+  assertClean(page.textContent, "sorted market");
+});
+
+test("detail columns open and close", { skip }, async () => {
+  browser.go("#flip");
+  const before = browser.page().querySelectorAll("th").length;
+  const toggle = browser.page().querySelector("label").querySelector("input");
+  toggle.checked = true;
+  await toggle.dispatch("change");
+  assert.ok(browser.page().querySelectorAll("th").length > before);
+});
+
+test("the workbook downloads decrypted", { skip }, async () => {
+  const appended = [];
+  const realAppend = browser.body.append.bind(browser.body);
+  browser.body.append = (...nodes) => { appended.push(...nodes); realAppend(...nodes); };
+  const realTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = () => 0;   // the link's clean-up a minute later
+  try {
+    await browser.byId("workbook").click();
+  } finally {
+    globalThis.setTimeout = realTimeout;
+    browser.body.append = realAppend;
+  }
+  assert.ok(browser.byId("notice").hidden, browser.byId("notice").textContent);
+  const link = appended.find((node) => node.tagName === "A");
+  assert.match(link.getAttribute("download"), /^Skyblock-\d{4}-\d\d-\d\d-\d{4}\.xlsx$/);
+  assert.ok(link.getAttribute("href").startsWith("blob:"));
+  assert.ok(browser.fetched.includes("workbook.bin"));
+});

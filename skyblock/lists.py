@@ -122,6 +122,40 @@ ROUTE_COLUMNS = [
 ]
 
 
+def route_rows(report):
+    """ROUTE_COLUMNS values for every material route of the Forge rows that are listed."""
+    plans = report.plans
+    names = {**report.names, **{p.product_id: p.name for p in report.profiles}}
+    listed = {item.product_id for item in plans.forge[:report.settings.list_rows]}
+    order = {item.product_id: index for index, item in enumerate(plans.forge)}
+    uses = sorted((u for u in plans.routes if u.recipe_output in listed),
+                  key=lambda u: (order[u.recipe_output], u.route.target, u.cost_per_job))
+    direct = {(u.recipe_output, u.route.target): u.cost_per_job
+              for u in plans.routes if not u.route.crafted}
+    rows = []
+    for use in uses:
+        saving = direct.get((use.recipe_output, use.route.target))
+        rows.append([names.get(use.recipe_output, use.recipe_output),
+                     names.get(use.route.target, use.route.target),
+                     names.get(use.route.tier, use.route.tier)
+                     + (" (crafted up)" if use.route.crafted else ""),
+                     use.units_bought, use.cost_per_job,
+                     use.cost_per_job - saving if saving is not None else None,
+                     use.buy_orders, use.trips, use.minutes, use.buy_hours,
+                     "Yes" if use.chosen else "", "Yes" if use.fits else "No"])
+    return rows
+
+
+def today_selection(items, count):
+    """The first `count` rows whose prices aren't in doubt, and how many flagged rows ranked above
+    the last of them (all flagged rows if none qualify)."""
+    clean = [item for item in items if not item.flagged]
+    shown = clean[:count]
+    skipped = sum(1 for item in items[:items.index(shown[-1]) if shown else len(items)]
+                  if item.flagged)
+    return shown, skipped
+
+
 def _title(sheet, text, note):
     sheet["A1"] = text
     sheet["A1"].font = Font(bold=True, size=14)
@@ -232,23 +266,7 @@ def write_make(sheet, report):
     for column, (header, _, _) in enumerate(ROUTE_COLUMNS, start=1):
         sheet.cell(row, column, header).font = HEADER_FONT
     row += 1
-    names = {**report.names, **{p.product_id: p.name for p in report.profiles}}
-    listed = {item.product_id for item in plans.forge[:limit]}
-    order = {item.product_id: index for index, item in enumerate(plans.forge)}
-    uses = sorted((u for u in plans.routes if u.recipe_output in listed),
-                  key=lambda u: (order[u.recipe_output], u.route.target, u.cost_per_job))
-    direct = {(u.recipe_output, u.route.target): u.cost_per_job
-              for u in plans.routes if not u.route.crafted}
-    for use in uses:
-        saving = direct.get((use.recipe_output, use.route.target))
-        values = [names.get(use.recipe_output, use.recipe_output),
-                  names.get(use.route.target, use.route.target),
-                  names.get(use.route.tier, use.route.tier)
-                  + (" (crafted up)" if use.route.crafted else ""),
-                  use.units_bought, use.cost_per_job,
-                  use.cost_per_job - saving if saving is not None else None,
-                  use.buy_orders, use.trips, use.minutes, use.buy_hours,
-                  "Yes" if use.chosen else "", "Yes" if use.fits else "No"]
+    for values in route_rows(report):
         for column, (value, (_, number_format, _)) in enumerate(zip(values, ROUTE_COLUMNS), start=1):
             cell = sheet.cell(row, column, value)
             if number_format and value is not None:
@@ -291,10 +309,7 @@ def write_today_lists(sheet, row, report):
         row += 1
     for spec, items in ((ACTIVE, report.plans.active), (PATIENT, report.plans.patient),
                         (FORGE, report.plans.forge), (CRAFT, report.plans.craft)):
-        clean = [item for item in items if not item.flagged]
-        shown = clean[:count]
-        skipped = sum(1 for item in items[:items.index(shown[-1]) if shown else len(items)]
-                      if item.flagged)
+        shown, skipped = today_selection(items, count)
         sheet.cell(row, 1, f"Top {spec.title.lower()}").font = SECTION_FONT
         if skipped:
             sheet.cell(row, 2, f"{skipped:,} higher-ranked rows with doubtful prices are only on "
