@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { age, compact, format, isNumeric, localTime } from "../../skyblock/web/format.js";
+import { age, compact, format, isNumeric, localTime, parseCoins } from "../../skyblock/web/format.js";
 
 test("numbers follow the workbook's formats", () => {
   assert.equal(format(1234567.89, "int"), "1,234,568");
@@ -32,6 +32,18 @@ test("ages read naturally", () => {
   assert.equal(age(now - 3 * 86400000, now), "3 days");
   assert.equal(age(now + 60000, now), "0 min");
   assert.equal(age(null, now), "");
+});
+
+test("coins are read the way players write them", () => {
+  assert.equal(parseCoins("1.5b"), 1.5e9);
+  assert.equal(parseCoins(" 250M "), 250e6);
+  assert.equal(parseCoins("40k"), 40e3);
+  assert.equal(parseCoins("1,000,000"), 1e6);
+  assert.equal(parseCoins("2 000 000"), 2e6);
+  assert.equal(parseCoins(".5b"), 5e8);
+  assert.equal(parseCoins("0"), 0);
+  for (const blank of ["", "   ", null, undefined]) assert.equal(parseCoins(blank), null);
+  for (const bad of ["-5m", "1.5bn", "lots", "1e9", "5m5"]) assert.ok(Number.isNaN(parseCoins(bad)), bad);
 });
 
 test("times are local and minute-precise", () => {

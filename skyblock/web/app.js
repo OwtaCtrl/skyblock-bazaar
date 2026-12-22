@@ -3,10 +3,11 @@
 // is only ever inserted as text (never as HTML).
 
 import { deriveKey, openSealed, readData, WrongKey } from "./lock.js";
-import { age, compact, format, isNumeric, localTime } from "./format.js";
+import { age, compact, format, isNumeric, localTime, parseCoins } from "./format.js";
 import { chartSeries, columnIndex, findProduct, itemLines } from "./item.js";
+import { viewList } from "./lists.js";
 
-const DATA_VERSION = 1;
+const DATA_VERSION = 2;
 const STALE_HOURS = 8;
 const MARKET_LIMIT = 500;
 const HISTORY_LIMIT = 1000;
@@ -22,6 +23,12 @@ let data = null;
 let shownPage = null;
 const view = { marketFilter: "", marketSort: null, marketDescending: true, historyFilter: "",
                details: {} };
+
+// The two choices kept in this browser: capital (coins, or null for no limit) and Quick Forge.
+const storedCapital = parseCoins(localStorage.getItem("capital"));
+const choices = { capital: Number.isNaN(storedCapital) ? null : storedCapital,
+                  quickForge: localStorage.getItem("quick-forge") !== "off" };
+let marketWithoutQuickForge = null;
 
 // Building elements ------------------------------------------------------------------------
 
@@ -127,6 +134,7 @@ async function unlock(candidate) {
     ...PAGES.map(([id, label]) => el("a", { href: `#${id}`, "data-page": id }, label)));
   showStatus();
   setInterval(showStatus, 60000);
+  showSetup();
   render();
 }
 
@@ -230,6 +238,99 @@ function render() {
   shownPage = page;
 }
 
+// Capital and Quick Forge ------------------------------------------------------------------
+
+const withoutQuickForge = () => Boolean(data.without_quick_forge) && !choices.quickForge;
+
+function listData(name) {
+  return name === "forge" && withoutQuickForge() ? data.without_quick_forge.forge : data.lists[name];
+}
+
+function listView(name) {
+  return viewList(listData(name), { capital: choices.capital, limit: data.settings.list_rows,
+                                    todayRows: data.settings.today_rows,
+                                    forgeSlots: data.settings.forge_slots });
+}
+
+function mayorData() {
+  return withoutQuickForge() ? data.without_quick_forge.mayor : data.mayor;
+}
+
+// The Market table with the Forge hours that match the Quick Forge switch.
+function currentMarket() {
+  if (!withoutQuickForge()) return data.market;
+  if (!marketWithoutQuickForge) {
+    const column = columnIndex(data.market);
+    const hours = data.without_quick_forge.forge_hours;
+    marketWithoutQuickForge = { columns: data.market.columns, rows: data.market.rows.map((row) => {
+      const copy = row.slice();
+      copy[column["Forge hours"]] = hours[row[column["Product ID"]]] ?? null;
+      return copy;
+    }) };
+  }
+  return marketWithoutQuickForge;
+}
+
+function showSetup() {
+  const input = el("input", { type: "text", id: "capital", size: 12, autocomplete: "off",
+                              placeholder: "no limit", value: localStorage.getItem("capital") || "",
+                              title: "Coins you can tie up, such as 1.5b, 250m or 40k. Leave it " +
+                                     "blank for no limit." });
+  const reading = el("span", { class: "reading" });
+  function describe() {
+    const amount = parseCoins(input.value);
+    reading.textContent = amount === null ? "no limit"
+      : Number.isNaN(amount) ? "not an amount: write it like 1.5b, 250m or 40k"
+      : `${format(amount, "int")} coins`;
+    reading.classList.toggle("bad", Number.isNaN(amount));
+    return amount;
+  }
+  describe();
+  input.addEventListener("input", describe);
+  input.addEventListener("change", () => {
+    const amount = describe();
+    if (Number.isNaN(amount)) return;
+    choices.capital = amount;
+    localStorage.setItem("capital", input.value.trim());
+    render();
+  });
+  const parts = [el("label", {}, "Capital ", input), reading];
+  if (data.without_quick_forge) {
+    const option = (on, label) => el("label", { class: "choice" },
+      el("input", { type: "radio", name: "quick-forge", value: on ? "on" : "off",
+                    checked: choices.quickForge === on, onchange: () => {
+                      choices.quickForge = on;
+                      localStorage.setItem("quick-forge", on ? "on" : "off");
+                      render();
+                    } }), ` ${label}`);
+    parts.push(el("span", { class: "group", title: "Forge times with or without the Heart of " +
+                                                   "the Mountain's Quick Forge" }, "Quick Forge ",
+                  option(true, `${Math.round(data.settings.quick_forge * 100)}%`),
+                  option(false, "off")));
+  }
+  parts.push(el("span", { class: "reading" }, "Saved in this browser only."));
+  document.getElementById("setup").replaceChildren(...parts);
+}
+
+// Notes for a list cut by capital, or "" when nothing changed.
+function capitalNote(shown) {
+  if (choices.capital === null) return "";
+  const notes = [];
+  if (shown.hidden) {
+    notes.push(`${plural(shown.hidden, "row")} ${shown.hidden === 1 ? "needs" : "need"} more ` +
+               `than your capital and ${shown.hidden === 1 ? "is" : "are"} left out.`);
+  }
+  if (shown.capped) notes.push("Figures in italics are scaled down to what your capital can " +
+                               "trade in an hour.");
+  return notes.join(" ");
+}
+
+function quickForgeNote(name) {
+  if (name !== "forge" || !data.without_quick_forge) return "";
+  return withoutQuickForge() ? "Forge times are without Quick Forge."
+    : `Forge times include Quick Forge at ${Math.round(data.settings.quick_forge * 100)}%.`;
+}
+
 // Lists (Flip, Make and Today) -------------------------------------------------------------
 
 function listTable(list, rows, { reason = true, details = false } = {}) {
@@ -242,15 +343,24 @@ function listTable(list, rows, { reason = true, details = false } = {}) {
       extra.map(headerCell))),
     el("tbody", {}, rows.map((row) => el("tr", { class: row.highlight ? "highlight" : null },
       el("td", { class: "action" }, itemLink(row.product_id, row.action)),
-      row.values.map((value, index) => valueCell(value, list.columns[index].format)),
-      el("td", { class: "warnings" }, row.warnings),
+      row.values.map((value, index) => {
+        const cell = valueCell(value, list.columns[index].format);
+        if (index === 0 && row.capped) {
+          cell.classList.add("capped");
+          cell.setAttribute("title", `Scaled to your capital. Without the limit: ` +
+                                     `${format(row.uncapped, list.columns[0].format)}`);
+        }
+        return cell;
+      }),
+      el("td", { class: "warnings" }, [row.warnings, row.note].filter(Boolean).join(" ")),
       reason ? el("td", { class: "reason" }, row.reason) : null,
       extra.map((column, index) => valueCell(row.details[index], column.format)))))));
 }
 
 function listSection(listKey, extraNote = null) {
-  const list = data.lists[listKey];
-  const highlighted = list.rows.some((row) => row.highlight);
+  const list = listData(listKey);
+  const shown = listView(listKey);
+  const highlighted = shown.rows.some((row) => row.highlight);
   const details = Boolean(view.details[listKey]);
   const toggle = list.detail_columns.length ? el("label", { class: "toggle" },
     el("input", { type: "checkbox", checked: details, onchange: (event) => {
@@ -259,10 +369,11 @@ function listSection(listKey, extraNote = null) {
     } }), " Detail columns") : null;
   const node = el("section", {},
     el("h2", {}, list.title, toggle),
-    note([list.note, extraNote, highlighted ? data.highlight_note : null].filter(Boolean).join(" ")),
-    list.rows.length ? listTable(list, list.rows, { details }) : note("Nothing qualifies today."),
-    list.more ? note(`${count(list.more)} more not shown. Raise list_rows in settings.toml to see ` +
-                     `them.`) : null);
+    note([list.note, quickForgeNote(listKey), extraNote, highlighted ? data.highlight_note : null,
+          capitalNote(shown)].filter(Boolean).join(" ")),
+    shown.rows.length ? listTable(list, shown.rows, { details }) : note("Nothing qualifies today."),
+    shown.more ? note(`${count(shown.more)} more not shown. Raise list_rows in settings.toml to ` +
+                      `see them.`) : null);
   return node;
 }
 
@@ -275,20 +386,22 @@ function todayPage() {
                   el("ul", {}, data.warnings.map((warning) => el("li", {}, warning)))));
   }
   if (data.settings.today_rows) {
-    const lists = ["active", "patient", "forge", "craft"].map((name) => [name, data.lists[name]]);
-    if (lists.some(([, list]) => list.today.some((row) => row.highlight))) {
+    const lists = ["active", "patient", "forge", "craft"]
+      .map((name) => [name, listData(name), listView(name)]);
+    if (lists.some(([, , shown]) => shown.today.some((row) => row.highlight))) {
       parts.push(note(data.highlight_note));
     }
-    for (const [name, list] of lists) {
+    for (const [name, list, shown] of lists) {
       const where = name === "active" || name === "patient" ? "Flip" : "Make";
+      const skipped = shown.todaySkipped ? `${plural(shown.todaySkipped, "higher-ranked row")} with ` +
+        `doubtful prices ${shown.todaySkipped === 1 ? "is" : "are"} only on the ${where} page.` : "";
+      const notes = [skipped, quickForgeNote(name), capitalNote(shown)].filter(Boolean).join(" ");
       parts.push(el("section", {},
         el("h2", {}, `Top ${list.title.toLowerCase()}`, " ",
            el("a", { href: `#${where.toLowerCase()}`, class: "more" }, `full list on ${where}`)),
-        list.today_skipped ? note(`${plural(list.today_skipped, "higher-ranked row")} with doubtful ` +
-                                  `prices ${list.today_skipped === 1 ? "is" : "are"} only on the ` +
-                                  `${where} page.`) : null,
-        list.today.length ? listTable(list, list.today, { reason: false })
-                          : note("Nothing qualifies today.")));
+        notes ? note(notes) : null,
+        shown.today.length ? listTable(list, shown.today, { reason: false })
+                           : note("Nothing qualifies today.")));
     }
   }
   parts.push(mayorSection());
@@ -309,7 +422,7 @@ function clock(hours) {
 }
 
 function mayorSection() {
-  const mayor = data.mayor;
+  const mayor = mayorData();
   if (!mayor) return section("Mayor", note("No mayor data yet."));
   const percent = (fraction) => `${Math.round(fraction * 100)}%`;
   return section("Mayor",
@@ -331,14 +444,19 @@ function flipPage() {
 }
 
 function makePage() {
+  // Routes for the Forge rows on show, in their order.
+  const order = new Map(listView("forge").rows.map((row, index) => [row.product_id, index]));
+  const routes = data.routes.rows.filter((route) => order.has(route.product_id))
+    .sort((a, b) => order.get(a.product_id) - order.get(b.product_id))
+    .map((route) => route.values);
   const books = data.books_left_out ? `${count(data.books_left_out)} book combinations are left ` +
     `out because their target level's anvil cost jumps, which usually means it only drops.` : null;
   return [el("h1", {}, "Make"),
           note("Forge recipes and crafts, priced on the Bazaar. Every time is a best case."),
           listSection("forge"),
           section("Material routes", note(data.routes.note),
-                  data.routes.rows.length ? dataTable(data.routes.columns, data.routes.rows)
-                                          : note("No Forge recipes are listed.")),
+                  routes.length ? dataTable(data.routes.columns, routes)
+                                : note("No Forge recipes are listed.")),
           listSection("craft", books),
           section("Forge recipes that can't be priced",
                   note("Listed so they stay visible. Auction House items are out of scope."),
@@ -347,7 +465,7 @@ function makePage() {
 }
 
 function itemPage(target) {
-  const market = data.market;
+  const market = currentMarket();
   const column = columnIndex(market);
   const name = (index) => market.rows[index][column["Name"]];
   const productId = (index) => market.rows[index][column["Product ID"]];
@@ -530,7 +648,7 @@ function lineChart(series, name) {
 }
 
 function marketPage() {
-  const market = data.market;
+  const market = currentMarket();
   const column = columnIndex(market);
   let stored = null;
   try {
@@ -605,7 +723,7 @@ function marketPage() {
 }
 
 function historyPage() {
-  const market = data.market;
+  const market = currentMarket();
   const column = columnIndex(market);
   const names = new Map(market.rows.map((row) => [row[column["Product ID"]], row[column["Name"]]]));
   const watched = new Set(data.watched.rows.map((row) => row[0]));
@@ -650,7 +768,11 @@ function aboutPage() {
                 "this site. Every figure was calculated when the site was built, on " +
                 `${localTime(data.built_ms)}.`),
     section("Settings",
-      note("From settings.toml in the repository. Change them there; the next run uses them."),
+      note("From settings.toml in the repository. Change them there; the next run uses them. " +
+           "Capital and the Quick Forge switch at the top are kept in this browser only. With a " +
+           "capital, rows that need more than it (one unit, one craft or one Forge job) are left " +
+           "out, and hourly profit capacities are scaled down when an hour of trading costs more " +
+           "than it. The workbook download uses settings.toml as it is, with no capital limit."),
       dataTable([{ header: "Setting" }, { header: "Value" }], settings)),
     section("What every column means",
       note("The workbook's tabs and these pages share the same columns."),

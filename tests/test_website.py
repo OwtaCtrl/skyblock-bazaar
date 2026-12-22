@@ -14,7 +14,7 @@ from unittest import mock
 
 from openpyxl import load_workbook
 
-from skyblock import cli, store, update, website, workbook
+from skyblock import cli, lists, store, update, website, workbook
 from support import FakeNet, load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +30,15 @@ def find_node():
 
 
 NODE = find_node()
+
+
+def fixture_reports():
+    """The fixture's report as the job builds it, and the same without Quick Forge."""
+    db, now = fixture_db()
+    report = update.build_report(db, workbook.Inputs(), [], now)
+    without = update.build_report(db, workbook.Inputs(settings={"quick_forge": 0}), [], now)
+    db.close()
+    return report, without
 
 
 def fixture_db():
@@ -82,22 +91,61 @@ class SealTest(unittest.TestCase):
 class ExportTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        db, now = fixture_db()
-        cls.report = update.build_report(db, workbook.Inputs(), [], now)
-        db.close()
+        cls.report, cls.without = fixture_reports()
         cls.data = website.export(cls.report)
+        cls.switched = website.export(cls.report, cls.without)
 
     def test_the_export_is_strict_json(self):
-        json.dumps(self.data, allow_nan=False)
+        json.dumps(self.switched, allow_nan=False)
         self.assertEqual(self.data["version"], website.DATA_VERSION)
 
-    def test_lists_have_seven_figures_and_matching_rows(self):
+    def test_lists_have_every_row_with_seven_figures(self):
         for name, data in self.data["lists"].items():
+            rows = getattr(self.report.plans, name)
+            self.assertTrue(rows, f"the fixture has {name} rows")
+            self.assertEqual(data["key"], name)
             self.assertEqual(len(data["columns"]), 7, name)
-            for row in data["rows"] + data["today"]:
-                self.assertEqual(len(row["values"]), 7, name)
-                self.assertEqual(len(row["details"]), len(data["detail_columns"]), name)
-        self.assertTrue(self.data["lists"]["active"]["rows"], "the fixture has active flips")
+            self.assertEqual([row["action"] for row in data["rows"]], [r.action for r in rows])
+            for exported, row in zip(data["rows"], rows):
+                self.assertEqual(len(exported["values"]), 7, name)
+                self.assertEqual(len(exported["details"]), len(data["detail_columns"]), name)
+                # The page scales the first figure when capital caps it: it must be the rank.
+                self.assertEqual(exported["values"][0], exported["rank"], name)
+                self.assertEqual((exported["min_capital"], exported["hour_capital"]),
+                                 lists.capital_needs(name, row), name)
+
+    def test_capital_needs_follow_each_strategy(self):
+        plans = self.report.plans
+        active, patient = plans.active[0], plans.patient[0]
+        self.assertEqual(lists.capital_needs("active", active),
+                         (active.details["Buy order"], active.capital))   # one unit; an hour
+        self.assertEqual(lists.capital_needs("patient", patient), (patient.capital, None))
+        craft = plans.craft[0]
+        self.assertAlmostEqual(lists.capital_needs("craft", craft)[1], craft.capital * craft.flow)
+        self.assertEqual(lists.capital_needs("forge", plans.forge[0]), (plans.forge[0].capital, None))
+
+    def test_the_quick_forge_switch_has_the_forge_figures_without_it(self):
+        self.assertIsNone(self.data["without_quick_forge"])
+        off = self.switched["without_quick_forge"]
+        self.assertEqual(self.switched["lists"], self.data["lists"], "the main lists keep it")
+        on_rows = {row["product_id"]: row for row in self.data["lists"]["forge"]["rows"]}
+        self.assertEqual(sorted(row["action"] for row in off["forge"]["rows"]),
+                         sorted(row["action"] for row in on_rows.values()), "the same recipes")
+        for row in off["forge"]["rows"]:
+            self.assertLess(row["rank"], on_rows[row["product_id"]]["rank"])   # slower jobs
+        hours_on = {p.product_id: p.forge_hours for p in self.report.profiles if p.forge_hours}
+        self.assertEqual(set(off["forge_hours"]), set(hours_on))
+        for product, hours in off["forge_hours"].items():
+            self.assertAlmostEqual(hours * (1 - self.report.settings.quick_forge), hours_on[product])
+        self.assertEqual(off["mayor"]["quick_forge"], 0)
+        self.assertGreater(off["mayor"]["perfect_hours"], self.data["mayor"]["perfect_hours"])
+
+    def test_routes_cover_every_forge_row(self):
+        forge = {row["product_id"] for row in self.data["lists"]["forge"]["rows"]}
+        products = {route["product_id"] for route in self.data["routes"]["rows"]}
+        self.assertTrue(products)
+        self.assertLessEqual(products, forge)
+        self.assertEqual(len(self.data["routes"]["rows"][0]["values"]), len(lists.ROUTE_COLUMNS))
 
     def test_market_rows_match_the_columns(self):
         market = self.data["market"]
@@ -137,12 +185,10 @@ class ExportTest(unittest.TestCase):
 class BuildTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        db, now = fixture_db()
-        cls.report = update.build_report(db, workbook.Inputs(), [], now)
-        db.close()
+        cls.report, cls.without = fixture_reports()
         cls.folder = tempfile.TemporaryDirectory()
         cls.out = Path(cls.folder.name) / "site"
-        cls.sizes = website.build(cls.report, cls.out, PASSWORD)
+        cls.sizes = website.build(cls.report, cls.out, PASSWORD, cls.without)
         cls.key = website.derive_key(PASSWORD)
 
     @classmethod
@@ -156,7 +202,7 @@ class BuildTest(unittest.TestCase):
 
     def test_the_encrypted_files_hold_the_export_and_the_workbook(self):
         data = website.read_data(self.key, (self.out / "data.bin").read_bytes())
-        self.assertEqual(data, json.loads(json.dumps(website.export(self.report))))
+        self.assertEqual(data, json.loads(json.dumps(website.export(self.report, self.without))))
         book = load_workbook(io.BytesIO(
             website.open_sealed(self.key, (self.out / "workbook.bin").read_bytes())))
         self.assertEqual(book.sheetnames[0], "Today")
@@ -196,6 +242,15 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(lines["ask"], profile.ask)
         self.assertEqual(lines["orders"], 1)
         self.assertAlmostEqual(lines["cost"], 3 * profile.bid)
+        settings = self.report.settings
+        for name in lists.SPECS:
+            rows = getattr(self.report.plans, name)
+            today, skipped = lists.today_selection(rows, settings.today_rows)
+            self.assertEqual(opened["lists"][name], {
+                "rows": [r.action for r in rows[:settings.list_rows]],
+                "more": max(0, len(rows) - settings.list_rows),
+                "today": [r.action for r in today], "skipped": skipped}, name)
+        self.assertTrue(opened["without_quick_forge"])
         self.assertEqual(run("not the password"), {"ok": False, "wrong_key": True,
                                                    "message": "Wrong password, or the data is "
                                                               "damaged."})
@@ -205,10 +260,14 @@ class BuildTest(unittest.TestCase):
         names = [row[1] for row in website.export(self.report)["market"]["rows"]]
         item = next(p for p in self.report.profiles
                     if sum(p.name.lower() in name.lower() for name in names) == 1)
+        forge = next(p for p in self.report.profiles if p.forge_hours)
         (self.out / "expected.json").write_text(json.dumps({
             "snapshot_ms": max(p.book.snapshot_ms for p in self.report.profiles),
             "item_id": item.product_id, "item_name": item.name,
-            "market_rows": len(self.report.profiles)}))
+            "market_rows": len(self.report.profiles), "small_capital": "2m",
+            "forge_item": forge.product_id, "forge_hours_on": forge.forge_hours,
+            "forge_hours_off": next(p.forge_hours for p in self.without.profiles
+                                    if p.product_id == forge.product_id)}))
         try:
             result = subprocess.run(
                 [NODE, "--test", "--test-reporter=tap", *map(str, JS_TESTS)],
@@ -260,6 +319,16 @@ class SiteCommandTest(unittest.TestCase):
         self.assertEqual(data["settings"]["today_rows"], 3)
         self.assertEqual([row[0] for row in data["watched"]["rows"]], ["Enchanted Diamond"])
         self.assertTrue(any("Nonsense Item" in warning for warning in data["warnings"]))
+        self.assertEqual(data["without_quick_forge"]["mayor"]["quick_forge"], 0)
+
+    def test_without_quick_forge_in_the_settings_there_is_no_switch(self):
+        self.settings.write_text("quick_forge = 0\n")
+        code, out, _ = self.site(PASSWORD)
+        self.assertEqual(code, 0, out)
+        data = website.read_data(website.derive_key(PASSWORD),
+                                 (Path(self.folder.name) / "site" / "data.bin").read_bytes())
+        self.assertIsNone(data["without_quick_forge"])
+        self.assertEqual(data["mayor"]["quick_forge"], 0)
 
 
 if __name__ == "__main__":

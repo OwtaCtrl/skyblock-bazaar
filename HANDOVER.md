@@ -6,7 +6,7 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 
 - Phases 0 to 4 are committed on `main`, and so is the wide-spread highlighting (`9580e38`).
 - **Version 1 is retired** (2026-12-17, the user chose this before phase 5). `bazaar.py`, `session_plan.py` and `tests/test_v1_*.py` are removed, and `pyproject.toml` no longer lists them. `bazaar.sqlite3` is archived, outside git, at `outputs/v1/bazaar.sqlite3`. Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as `hypixel` history. PLAN.md (phase 4) and README.md record this. Check `git log` to see whether the retirement is committed yet.
-- 173 offline tests pass, including the website's JavaScript tests (run through `tests/test_website.py`, which needs Node.js; it skips them without it). The phase 4 bug-injection script holds 27 planted bugs, and each phase 5 step had its own planted-bug run; all were caught.
+- 177 offline tests pass, including the website's JavaScript tests (run through `tests/test_website.py`, which needs Node.js; it skips them without it). The phase 4 bug-injection script holds 27 planted bugs, and each phase 5 step had its own planted-bug run; all were caught.
 - `outputs/Skyblock.xlsx` is current: rebuilt offline after the retirement.
 
 ## Still open
@@ -18,7 +18,8 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
   - The green highlight fill.
 - **Phase 5 is agreed (2026-12-22, PLAN.md section 11) and not started:** collection on GitHub Actions four times a day, the full database encrypted on a release, and a password-protected GitHub Pages website that replaces the workbook. Price alerts and positions moved to "Later".
 - **Accounts and this laptop's setup are in `LOCAL.md`,** which git ignores and is never pushed. Read it before any git or GitHub step. The repository will be public, so never put account names, email addresses or machine details into tracked files.
-- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Steps 2 (the collector job) and 3 (the website on GitHub Pages) are built: see PLAN.md and README "On GitHub". Next: step 4, the Quick Forge switch and capital on the page.
+- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Steps 2 (the collector job), 3 (the website on GitHub Pages) and 4 (capital and the Quick Forge switch on the page) are built: see PLAN.md and README "On GitHub". Next: step 5, live refresh, which needs the flip calculations in JavaScript with test cases shared with Python.
+  - **The user chose to keep "Remember on this computer" ticked by default** (2026-12-22), after hearing that it lets anyone using that browser open the site.
   - **The website has not been seen in a real browser yet;** there is none on this laptop. The page code is tested in Node with a fake browser. Ask the user what looks wrong on their first visit.
   - **The job is now the only writer of the database.** The local `skyblock.sqlite3` was the seed and is no longer updated. Never upload a local copy over the job's.
   - **Before pushing,** run `git pull --rebase`: the job pushes a heartbeat commit once a week.

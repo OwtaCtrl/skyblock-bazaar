@@ -1,6 +1,6 @@
 # Plan: SkyBlock trading assistant, version 2
 
-Status: agreed 2026-12-17. Phases 0 to 4 are built, and version 1 is retired. Phase 5, agreed 2026-12-22, moves collection to GitHub and replaces the workbook with a private website; its steps 1 to 3 are built. Where sections 2, 5 and 12 describe the workbook routine, phase 5 in section 11 takes precedence.
+Status: agreed 2026-12-17. Phases 0 to 4 are built, and version 1 is retired. Phase 5, agreed 2026-12-22, moves collection to GitHub and replaces the workbook with a private website; its steps 1 to 4 are built. Where sections 2, 5 and 12 describe the workbook routine, phase 5 in section 11 takes precedence.
 
 ## 1. Why a plan
 
@@ -266,7 +266,7 @@ Each phase ends with something usable.
      - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
      - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
      - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
-5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 3 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
+5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 4 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
 
    **Account and repository**
    - A public repository, `skyblock-bazaar`, on the user's private GitHub account. Account names and this laptop's git setup are kept in the git-ignored `LOCAL.md`, never in tracked files.
@@ -350,6 +350,17 @@ Each phase ends with something usable.
    - The Item chart follows the dataviz reference palette's first two colours (offer blue, order orange), with direct labels, a crosshair readout that also works with the arrow keys, and a table view.
    - Tests: Python checks the encryption, the export and the command. Node runs the page code against a site Python built, with a small fake browser: it logs in, opens every page, and checks headings line up with figures and that no page shows "undefined" or "NaN". It caught a real bug before release: the first login would have failed after unlocking. 16 planted bugs were all caught.
    - Not checked in a real browser before release, because none is installed on this laptop. The user's first visit is the visual check.
+
+   *Step 4 done 2026-12-22:*
+   - **Quick Forge switch:** the `site` command builds a second report with Quick Forge at 0, and the site carries its Forge list, Forge hours and mayor line. The switch then changes the Forge list, the Market and Item Forge hours and the mayor line. With `quick_forge = 0` in `settings.toml` there is nothing to switch, so it isn't shown. The switch is between the setting and none, so a different setting would show that value instead of 30%.
+   - **Capital:** typed into the bar under the header, kept in the browser. `lists.capital_needs` (Python) gives each row the least capital to do it once and, for hourly measures, the capital for an hour of trading:
+     - Active flips: one unit at the buy order; an hour is the existing "Capital for an hour".
+     - Crafts: one craft's inputs; an hour is that times crafts bought per hour.
+     - Patient flips and Forge: one unit or one job; not hourly. Forge rows say how many of your Forge slots the capital covers.
+     - Rows that need more than the capital are left out, with a count. Hourly capacities above what the capital can trade in an hour are scaled in proportion, shown in italics, and the list re-sorts.
+   - The site now carries every row of every list (about 2,100 on real data), because a capital can bring rows below the old cut-off of 50 into view. `data.bin` grew from about 330 kB to 610 kB.
+   - The cut to "Rows per list" and Today's selection moved into the page (`web/lists.js`), and Python checks the result against `lists.today_selection` and the workbook's rows on every test run. Material routes follow the Forge rows on show.
+   - 15 planted bugs were all caught; 177 tests pass. The workbook's routes were compared before and after the change and are identical.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 

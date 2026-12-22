@@ -97,6 +97,29 @@ body.unlocked #tabs { display: flex; }
 .tools { white-space: nowrap; }
 .tools button + button { margin-left: 6px; }
 
+.setup {
+  align-items: center;
+  gap: 16px;
+  padding: 6px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+body.unlocked .setup { display: flex; }
+.setup input[type="text"] {
+  font: inherit;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--text);
+}
+.setup .group { display: inline-flex; gap: 10px; align-items: center; }
+.setup .reading { color: var(--text-secondary); }
+.setup .reading.bad { color: var(--warning-border); font-weight: 600; }
+.setup .reading:last-child { margin-left: auto; }
+td.capped { font-style: italic; text-decoration: underline dotted; cursor: help; }
+
 .banner, .notice {
   margin: 12px 24px 0;
   padding: 8px 12px;

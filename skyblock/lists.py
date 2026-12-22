@@ -122,11 +122,12 @@ ROUTE_COLUMNS = [
 ]
 
 
-def route_rows(report):
-    """ROUTE_COLUMNS values for every material route of the Forge rows that are listed."""
+def route_table(report, limit=None):
+    """(output product ID, ROUTE_COLUMNS values) for every material route of the first `limit`
+    Forge rows (all of them if None), in Forge-list order."""
     plans = report.plans
     names = {**report.names, **{p.product_id: p.name for p in report.profiles}}
-    listed = {item.product_id for item in plans.forge[:report.settings.list_rows]}
+    listed = {item.product_id for item in plans.forge[:limit]}
     order = {item.product_id: index for index, item in enumerate(plans.forge)}
     uses = sorted((u for u in plans.routes if u.recipe_output in listed),
                   key=lambda u: (order[u.recipe_output], u.route.target, u.cost_per_job))
@@ -135,15 +136,35 @@ def route_rows(report):
     rows = []
     for use in uses:
         saving = direct.get((use.recipe_output, use.route.target))
-        rows.append([names.get(use.recipe_output, use.recipe_output),
-                     names.get(use.route.target, use.route.target),
-                     names.get(use.route.tier, use.route.tier)
-                     + (" (crafted up)" if use.route.crafted else ""),
-                     use.units_bought, use.cost_per_job,
-                     use.cost_per_job - saving if saving is not None else None,
-                     use.buy_orders, use.trips, use.minutes, use.buy_hours,
-                     "Yes" if use.chosen else "", "Yes" if use.fits else "No"])
+        rows.append((use.recipe_output, [
+            names.get(use.recipe_output, use.recipe_output),
+            names.get(use.route.target, use.route.target),
+            names.get(use.route.tier, use.route.tier) + (" (crafted up)" if use.route.crafted else ""),
+            use.units_bought, use.cost_per_job,
+            use.cost_per_job - saving if saving is not None else None,
+            use.buy_orders, use.trips, use.minutes, use.buy_hours,
+            "Yes" if use.chosen else "", "Yes" if use.fits else "No"]))
     return rows
+
+
+def route_rows(report):
+    """ROUTE_COLUMNS values for every material route of the Forge rows that are listed."""
+    return [values for _, values in route_table(report, report.settings.list_rows)]
+
+
+def capital_needs(key, row):
+    """(least capital to do the row once, capital for its full hourly rate or None).
+
+    The website hides rows that need more than the capital you type in, and scales down
+    an hourly profit capacity when an hour of trading costs more than that capital.
+    Patient flips and Forge jobs aren't hourly rates: one unit or one job is the need.
+    """
+    if key == "active":   # capital is the buy-order cost of one hour's units
+        return row.details.get("Buy order"), row.capital
+    if key == "craft":    # capital is the cost of one craft
+        hour = row.capital * row.flow if row.capital is not None and row.flow else None
+        return row.capital, hour
+    return row.capital, None
 
 
 def today_selection(items, count):

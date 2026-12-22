@@ -180,6 +180,7 @@ export function installBrowser(siteFolder) {
   const body = element("body", {},
     element("header", {}, element("nav", { id: "tabs" }), element("span", { id: "status" }),
             element("button", { id: "workbook" }), element("button", { id: "lock" })),
+    element("div", { id: "setup" }),
     element("div", { id: "banner", hidden: "" }),
     element("div", { id: "notice", hidden: "" }),
     element("main", { id: "page" },

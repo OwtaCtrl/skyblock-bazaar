@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { deriveKey, openSealed, readData, WrongKey } from "../../skyblock/web/lock.js";
 import { chartSeries, findProduct, itemLines } from "../../skyblock/web/item.js";
+import { viewList } from "../../skyblock/web/lists.js";
 
 const [folder, password] = process.argv.slice(2);
 const key = await deriveKey(password);
@@ -26,6 +27,14 @@ try {
     item: id,
     item_lines: lines.flatMap((section) => section.lines.map((line) => [line.name, line.value])),
     chart_days: chartSeries(data.history, id).days.length,
+    // Each list as the page shows it with no capital: must match the workbook's.
+    lists: Object.fromEntries(Object.entries(data.lists).map(([name, list]) => {
+      const shown = viewList(list, { limit: data.settings.list_rows,
+                                     todayRows: data.settings.today_rows });
+      return [name, { rows: shown.rows.map((row) => row.action), more: shown.more,
+                      today: shown.today.map((row) => row.action), skipped: shown.todaySkipped }];
+    })),
+    without_quick_forge: data.without_quick_forge !== null,
   }));
 } catch (error) {
   console.log(JSON.stringify({ ok: false, wrong_key: error instanceof WrongKey,

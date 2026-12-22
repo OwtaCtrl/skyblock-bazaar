@@ -165,3 +165,76 @@ test("the workbook downloads decrypted", { skip }, async () => {
   assert.ok(link.getAttribute("href").startsWith("blob:"));
   assert.ok(browser.fetched.includes("workbook.bin"));
 });
+
+// The capital box and the Quick Forge switch, used the way a person would.
+async function setCapital(text) {
+  const input = browser.byId("capital");
+  input.value = text;
+  await input.dispatch("input");
+  await input.dispatch("change");
+}
+
+test("a capital leaves out rows it can't pay for and scales hourly figures", async () => {
+  const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  await setCapital("lots");
+  assert.match(browser.byId("setup").textContent, /not an amount/);
+  await setCapital(expected.small_capital);
+  assert.match(browser.byId("setup").textContent, /2,000,000 coins/);
+  browser.go("#flip");
+  let page = browser.page();
+  assert.match(page.textContent, /scaled down to what your capital can trade in an hour/);
+  assert.ok(page.querySelectorAll(".capped").length > 0, "no figure is marked as scaled");
+  assertClean(page.textContent, "flip with capital");
+  browser.go("#make");
+  page = browser.page();
+  assert.match(page.textContent, /more than your capital and (is|are) left out/);
+  assertClean(page.textContent, "make with capital");
+  browser.go("#today");
+  assertClean(browser.page().textContent, "today with capital");
+  await setCapital("");
+  assert.match(browser.byId("setup").textContent, /no limit/);
+  browser.go("#flip");
+  assert.ok(!browser.page().textContent.includes("your capital"));
+});
+
+test("the Quick Forge switch changes Forge times everywhere", async () => {
+  const expected = JSON.parse(readFileSync(join(folder, "expected.json"), "utf-8"));
+  const radios = browser.byId("setup").querySelectorAll("input")
+    .filter((input) => input.attributes.type === "radio");
+  const off = radios.find((input) => input.value === "off");
+  const on = radios.find((input) => input.value === "on");
+  assert.ok(on.checked && !off.checked);
+  browser.go(`#item/${encodeURIComponent(expected.forge_item)}`);
+  assert.ok(browser.page().textContent.includes(format(expected.forge_hours_on, "two")));
+  off.checked = true;
+  await off.dispatch("change");
+  assert.ok(browser.page().textContent.includes(format(expected.forge_hours_off, "two")),
+            "the Item page follows the switch");
+  browser.go("#make");
+  assert.match(browser.page().textContent, /Forge times are without Quick Forge\./);
+  const data = await readData(await deriveKey(password), readFileSync(join(folder, "data.bin")));
+  const slower = data.without_quick_forge.forge;
+  const firstRank = browser.page().querySelector("table").querySelectorAll("tbody tr")[0]
+    .querySelectorAll("td")[1].textContent;
+  assert.equal(firstRank, format(slower.rows[0].values[0], slower.columns[0].format),
+               "the Forge list follows the switch");
+  browser.go("#today");
+  assert.match(browser.page().textContent, /Quick Forge 0%/);
+  on.checked = true;
+  await on.dispatch("change");
+  assert.match(browser.page().textContent, /Quick Forge 30%/);
+});
+
+test("material routes follow the Forge rows on show", async () => {
+  const data = await readData(await deriveKey(password), readFileSync(join(folder, "data.bin")));
+  const routesTable = () => browser.page().querySelectorAll("table")
+    .find((table) => table.querySelector("th")?.textContent === "Forge recipe");
+  browser.go("#make");
+  assert.equal(routesTable().querySelectorAll("tbody tr").length, data.routes.rows.length);
+  const most = Math.max(...data.lists.forge.rows.map((row) => row.min_capital));
+  await setCapital(String(Math.floor(most) - 1));   // the dearest Forge job no longer fits
+  browser.go("#make");
+  const fewer = routesTable()?.querySelectorAll("tbody tr").length ?? 0;
+  assert.ok(fewer < data.routes.rows.length, "routes of left-out Forge rows are gone");
+  await setCapital("");
+});

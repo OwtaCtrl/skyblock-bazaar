@@ -26,6 +26,18 @@ export function compact(value) {
   return short.format(value);
 }
 
+const SUFFIXES = { k: 1e3, m: 1e6, b: 1e9, t: 1e12 };
+
+// Coins as players write them: "1.5b", "250m", "40k" or "1,000,000". Blank is null (no limit);
+// anything else that isn't a positive amount is NaN.
+export function parseCoins(text) {
+  const cleaned = String(text ?? "").trim().toLowerCase().replace(/[\s,_]/g, "");
+  if (!cleaned) return null;
+  const match = /^(\d+(?:\.\d+)?|\.\d+)([kmbt]?)$/.exec(cleaned);
+  if (!match) return NaN;
+  return Number(match[1]) * (SUFFIXES[match[2]] ?? 1);
+}
+
 export function isNumeric(kind) {
   return kind === "int" || kind === "one" || kind === "two" || kind === "pct";
 }

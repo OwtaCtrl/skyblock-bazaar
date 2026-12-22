@@ -46,11 +46,16 @@ def run_site(db, args):
         print("Error: no Bazaar prices are stored yet, so there is nothing to build.", file=sys.stderr)
         return 1
     raw, watched, problems = config.read(args.settings)
-    report = updater.build_report(db, Inputs(settings=raw, watched=watched), [],
-                                  int(time.time() * 1000))
+    now_ms = int(time.time() * 1000)
+    report = updater.build_report(db, Inputs(settings=raw, watched=watched), [], now_ms)
     report.problems[:0] = problems
+    # The page's Quick Forge switch shows the Forge figures both ways.
+    without = None
+    if report.settings.quick_forge > 0:
+        without = updater.build_report(db, Inputs(settings={**raw, "quick_forge": 0},
+                                                  watched=watched), [], now_ms)
     try:
-        sizes = website.build(report, args.out, os.environ.get(website.PASSWORD_ENV))
+        sizes = website.build(report, args.out, os.environ.get(website.PASSWORD_ENV), without)
     except website.SiteError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
