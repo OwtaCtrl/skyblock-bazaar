@@ -180,6 +180,7 @@ th.sortable { cursor: pointer; user-select: none; }
 td.warnings { white-space: normal; min-width: 220px; max-width: 360px; color: var(--text-secondary); }
 td.reason { white-space: normal; min-width: 320px; max-width: 520px; }
 td.action { white-space: normal; min-width: 260px; max-width: 380px; }
+td.lead { white-space: nowrap; font-weight: 600; }
 tr.highlight td { background: var(--highlight); }
 tbody tr:last-child td { border-bottom: 0; }
 

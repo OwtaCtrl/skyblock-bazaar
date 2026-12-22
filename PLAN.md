@@ -376,6 +376,12 @@ Each phase ends with something usable.
    - 21 of 22 planted bugs were caught. The one missed rewrote `days7 === 0` as `!days7`, which can't change a result because the value is always a whole number. 182 tests pass.
    - Like the rest of the site, the fetch hasn't run in a real browser yet. The fake browser can't enforce cross-site rules or the security policy. Hypixel's cross-site header was checked on 2026-12-22.
 
+   *Additions 2026-12-22, asked for by the user after step 5:*
+   - **Forge time** is the Forge list's second column on the website, right after the action, so a job can be matched to the next login. It is text ("16 min", "3.1 h") and follows the Quick Forge switch. The workbook keeps its shared column layout, with Forge hours among the detail columns: an extra column on one list would misalign the sheets the lists share. A "back in … hours" ranking was considered and dropped: the user judges that.
+   - **Buy now:** crafting and book-combining rows also show what the inputs cost taken at once from the lowest sell offers up, and the profit then. These are detail columns, from `book.fill`. They're n/a when the visible offers hold too few. On the latest local snapshot, Ultimate Bobbin Time V from four level III books cost 300.00m bought now against 270.49m with buy orders, and 199 of 472 rows would lose money bought now.
+   - **Item page:** after Refresh prices, a "Cost to buy now" line walks the live sell offers for the quantity. `web/live.js` has a port of `book.fill`, checked against Python on the shared cases. The workbook's Item tab points to it, because it has no order books.
+   - Bobbin Time is only on the Bazaar at levels III to V (Ultimate Bobbin Time), so 16 level I books can't be priced there.
+
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 
    *Done 2026-12-22:* `update.bat` is removed, and so is `.gitattributes`, which only kept the launcher's Windows line endings. The README's daily use is now the website, with the commands under "Running locally". The details never checked in LibreOffice are no longer an open task: the Item chart's gaps for days without data, number formats, the collapsed detail-column groups and the green fill. If the workbook download looks wrong in LibreOffice, it gets fixed then.

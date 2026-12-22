@@ -205,7 +205,7 @@ ITEM_LAYOUT = [
          "Best case: holding #1 and taking every instant buy"),
         ("orders", "Buy orders needed", ("orders",), UNITS, "Against your order slots on Settings"),
         ("cost", "Cost at the highest order", ("times", "bid"), COINS,
-         "For an exact fill price, run: skyblock check ITEM -q QUANTITY"),
+         "The cost to buy now is on the website's Item page, after Refresh prices"),
     ]),
     ("Competition", [
         ("offers_top", "Sell offers at the top", "Offers at top", UNITS, None),

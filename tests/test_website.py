@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 
 from openpyxl import load_workbook
 
-from skyblock import cli, hypixel, lists, store, update, website, workbook
+from skyblock import book, cli, fmt, hypixel, lists, store, update, website, workbook
+from skyblock.strategies import Row
 from support import FakeNet, load
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -143,6 +144,25 @@ class ExportTest(unittest.TestCase):
         self.assertEqual(off["mayor"]["quick_forge"], 0)
         self.assertGreater(off["mayor"]["perfect_hours"], self.data["mayor"]["perfect_hours"])
 
+    def test_the_forge_list_leads_with_forge_time(self):
+        forge = self.data["lists"]["forge"]
+        self.assertEqual(forge["lead"]["header"], "Forge time")
+        for row, item in zip(forge["rows"], self.report.plans.forge):
+            self.assertEqual(row["lead"], fmt.duration(item.details["Forge hours"]))
+        slower = self.switched["without_quick_forge"]["forge"]
+        self.assertEqual(slower["lead"]["header"], "Forge time")
+        self.assertNotEqual([row["lead"] for row in slower["rows"]],
+                            [row["lead"] for row in forge["rows"]])
+        for key in ("active", "patient", "craft"):
+            self.assertIsNone(self.data["lists"][key]["lead"])
+            self.assertTrue(all(row["lead"] is None for row in self.data["lists"][key]["rows"]))
+
+    def test_a_detail_column_takes_its_format_from_its_first_value(self):
+        rows = [Row("a", "A", 2, 1, 1, 1, 1, 1, 0.1, details={"Inputs bought now": None}),
+                Row("b", "B", 1, 1, 1, 1, 1, 1, 0.1, details={"Inputs bought now": 1820.0})]
+        exported = website._list(lists.CRAFT, rows)
+        self.assertEqual(exported["detail_columns"], [{"header": "Inputs bought now", "format": "int"}])
+
     def test_routes_cover_every_forge_row(self):
         forge = {row["product_id"] for row in self.data["lists"]["forge"]["rows"]}
         products = {route["product_id"] for route in self.data["routes"]["rows"]}
@@ -168,8 +188,12 @@ class ExportTest(unittest.TestCase):
                 elif source[0] in ("per", "times"):
                     self.assertIn(source[1], seen, f"{line['name']} reads a later line")
                 else:
-                    self.assertEqual(source, ["orders"])
+                    self.assertIn(source, (["orders"], ["buy_now"]))
                 seen.add(line["name"])
+        # The cost to buy now follows the cost at the highest order, on the website only.
+        names = [line["name"] for section in self.data["item_layout"] for line in section["lines"]]
+        self.assertEqual(names[names.index("cost") + 1], "buy_now")
+        self.assertNotIn("buy_now", [line[0] for _, lines in workbook.ITEM_LAYOUT for line in lines])
 
     def test_history_covers_the_window_and_known_items(self):
         history = self.data["history"]
@@ -417,6 +441,18 @@ class LiveRefreshTest(unittest.TestCase):
                 for field in expected:
                     self.assertEqual(actual[field], expected[field],
                                      f"{name}: {expected['action']}: {field}")
+
+    @unittest.skipUnless(NODE, "Node.js is not installed")
+    def test_the_cost_to_buy_now_matches_book_fill(self):
+        self.assertEqual(len(self.js["fills"]), len(self.report.profiles))
+        for p in self.report.profiles:
+            expected = [[f.units, f.coins, f.worst_price, f.complete]
+                        for f in (book.fill(p.book.asks, quantity) for quantity in (1, 16, 100_000))]
+            self.assertEqual(self.js["fills"][p.product_id], expected, p.product_id)
+        # The cases include a fill across levels and one the visible offers can't complete.
+        thin = self.js["fills"]["LIVE_THIN_TOP"]
+        self.assertEqual(thin[1][:3], [16, 5 * 100.0 + 11 * 120.0, 120.0])
+        self.assertFalse(thin[2][3])
 
     @unittest.skipUnless(NODE, "Node.js is not installed")
     def test_malformed_products_are_skipped_and_counted(self):

@@ -144,14 +144,20 @@ function priceAfter(side, unitsAhead) {
   return side.length ? side[side.length - 1][0] : null;
 }
 
-function filled(side, quantity) {
-  let units = 0;
-  for (const [, available] of side) {
+// book.fill: what taking `quantity` units from one side costs, from the best level on.
+export function fill(side, quantity) {
+  let units = 0, coins = 0, worst = null;
+  for (const [price, available] of side) {
     if (units >= quantity) break;
-    units += Math.min(available, quantity - units);
+    const take = Math.min(available, quantity - units);
+    units += take;
+    coins += take * price;
+    worst = price;
   }
-  return units;
+  return { units, coins, worst, complete: units >= quantity };
 }
+
+const filled = (side, quantity) => fill(side, quantity).units;
 
 // The live figures for one item. `run` holds what comes from the latest run: name, 3-day and
 // 7-day offer and midpoint, days of history, usual daily move and change rates.
@@ -359,7 +365,7 @@ function liveList(list, profiles, settings) {
   const rows = profiles.map((p) => spec.build(p, settings)).filter(Boolean).sort(byRank);
   return { ...list, rows: rows.map((row) => {
     const [least, hour] = spec.needs(row);
-    return { action: row.action, product_id: row.product_id, values: spec.values(row),
+    return { action: row.action, product_id: row.product_id, lead: null, values: spec.values(row),
              warnings: row.warnings.join(" "), reason: row.reason, highlight: row.highlight,
              flagged: row.flagged, rank: row.rank, min_capital: least, hour_capital: hour,
              details: list.detail_columns.map((column) => row.details[column.header] ?? null) };
@@ -367,7 +373,8 @@ function liveList(list, profiles, settings) {
 }
 
 // Everything live refresh changes, from the site's data and a Bazaar download:
-// {snapshot_ms, market, lists: {active, patient}, missing, unknown, skipped}.
+// {snapshot_ms, market, lists: {active, patient}, books, missing, unknown, skipped}.
+// `books` maps each downloaded product ID to its order book, for the Item page's cost to buy now.
 export function refresh(data, payload) {
   const parsed = parseBazaar(payload);
   const market = data.market;
@@ -404,6 +411,7 @@ export function refresh(data, payload) {
     market: { columns: market.columns, rows },
     lists: { active: liveList(data.lists.active, live, data.settings),
              patient: liveList(data.lists.patient, live, data.settings) },
+    books: parsed.products,
     missing: market.rows.length - profiles.size, unknown, skipped: parsed.skipped.length,
   };
 }

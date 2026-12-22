@@ -71,6 +71,21 @@ test("blank market cells read n/a and spread into what depends on them", () => {
   assert.equal(figures.buy_time, 0.004);
 });
 
+test("the cost to buy now walks the live sell offers, after Refresh prices only", () => {
+  const withBuyNow = [{ title: "Flow", lines: [{ name: "buy_now", source: ["buy_now"] }] }];
+  const line = (quantity, options) => itemLines(withBuyNow, market, 0, quantity, settings, options)[0].lines[0];
+  const live = { books: new Map() };
+  const book = { asks: [[1620.5, 10, 1], [1700, 5, 2]], bids: [] };
+  assert.deepEqual([line(16).value, line(16).note], ["n/a", "Click Refresh prices to see it"]);
+  assert.deepEqual([line(16, { live }).value, line(16, { live }).note], ["n/a", "Not in the latest download"]);
+  assert.equal(line(12, { live, book }).value, 10 * 1620.5 + 2 * 1700);
+  assert.equal(line(12, { live, book }).note, "From the live sell offers, up to 1,700.0 each");
+  assert.equal(line(10, { live, book }).note, "From the live sell offers, up to 1,620.5 each");
+  assert.deepEqual([line(16, { live, book }).value, line(16, { live, book }).note],
+                   ["n/a", "The visible sell offers hold only 15 units"]);
+  assert.equal(line(1, { live, book: { asks: [], bids: [] } }).note, "No sell offers right now");
+});
+
 test("the chart has a slot for every day, with gaps where there is no data", () => {
   const history = { days: ["2026-12-20", "2026-12-21", "2026-12-22"],
                     items: { ENCHANTED_DIAMOND: [["2026-12-20", 1600, 1490, 1545, 288],

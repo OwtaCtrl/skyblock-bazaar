@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { before, test } from "node:test";
 
 import { format } from "../../skyblock/web/format.js";
-import { refresh } from "../../skyblock/web/live.js";
+import { fill, refresh } from "../../skyblock/web/live.js";
 import { deriveKey, readData } from "../../skyblock/web/lock.js";
 import { installBrowser } from "./fake_dom.mjs";
 
@@ -82,6 +82,16 @@ test("list tables show each figure under its own heading", { skip }, async () =>
   const row = list.rows[0];
   assert.deepEqual(cells, [row.action, ...row.values.map((v, i) => format(v, list.columns[i].format)),
                            row.warnings, row.reason]);
+  // The Forge list leads with each job's Forge time.
+  const forge = data.lists.forge;
+  browser.go("#make");
+  const forgeTable = browser.page().querySelector("table");
+  assert.deepEqual(forgeTable.querySelectorAll("thead th").map((cell) => cell.textContent),
+                   ["Action", "Forge time", ...forge.columns.map((c) => c.header), "Warnings", "Reason"]);
+  const forgeCells = forgeTable.querySelectorAll("tbody tr")[0].querySelectorAll("td").map((c) => c.textContent);
+  assert.deepEqual(forgeCells.slice(0, 3), [forge.rows[0].action, forge.rows[0].lead,
+                                            format(forge.rows[0].values[0], forge.columns[0].format)]);
+  assert.match(forge.rows[0].lead, /^\d+ min$|^\d+\.\d h$|^\d+\.\d days$/);
 });
 
 test("Today has the lists, mayor, watched items and data ages", { skip }, () => {
@@ -107,6 +117,8 @@ test("the Item page shows the figures and a chart for an item", { skip }, async 
   const text = page.textContent;
   assert.ok(text.includes(expected.item_name), text.slice(0, 300));
   assert.ok(text.includes("Lowest sell offer") && text.includes("Buy orders needed"));
+  assert.ok(text.includes("Cost to buy now") && text.includes("Click Refresh prices to see it"));
+  assert.ok(!text.includes("on the website's Item page"), "the workbook's pointer here isn't shown");
   const chart = page.querySelector("svg");
   assert.ok(chart, "no chart");
   assert.equal(chart.querySelectorAll(".end-label").length, 2);
@@ -215,8 +227,10 @@ test("the Quick Forge switch changes Forge times everywhere", async () => {
   assert.match(browser.page().textContent, /Forge times are without Quick Forge\./);
   const data = await readData(await deriveKey(password), readFileSync(join(folder, "data.bin")));
   const slower = data.without_quick_forge.forge;
-  const firstRank = browser.page().querySelector("table").querySelectorAll("tbody tr")[0]
-    .querySelectorAll("td")[1].textContent;
+  const [, forgeTime, firstRank] = browser.page().querySelector("table").querySelectorAll("tbody tr")[0]
+    .querySelectorAll("td").map((cell) => cell.textContent);
+  assert.equal(forgeTime, slower.rows[0].lead, "Forge time follows the switch");
+  assert.notEqual(forgeTime, data.lists.forge.rows.find((row) => row.action === slower.rows[0].action).lead);
   assert.equal(firstRank, format(slower.rows[0].values[0], slower.columns[0].format),
                "the Forge list follows the switch");
   browser.go("#today");
@@ -276,6 +290,11 @@ test("Refresh prices recalculates the flips and the Market from Hypixel", async 
   browser.go(`#item/${encodeURIComponent(expected.item_id)}`);
   assert.ok(browser.page().textContent.includes(format(expected.live_bid, "one")),
             "the Item page shows the new top buy order");
+  const quantity = Number(localStorage.getItem("quantity") || "1");
+  const taken = fill(fresh.books.get(expected.item_id).asks, quantity);
+  assert.ok(taken.complete);
+  assert.ok(browser.page().textContent.includes(`${format(taken.coins, "int")}From the live sell offers`),
+            "the Item page shows the cost to buy now");
   browser.go("#flip");
   assert.match(browser.page().textContent, /Flips use live prices from/);
   assert.ok(browser.page().textContent.includes(after.reason), "the Flip page shows the live flips");

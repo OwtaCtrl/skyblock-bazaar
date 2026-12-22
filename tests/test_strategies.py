@@ -25,8 +25,9 @@ class Market:
         self.db.close()
 
     def add(self, product_id, ask, bid, buys=100.0, sells=100.0, history=None,
-            rivals=(0, 0), settings=Settings()):
-        """`buys` and `sells`: instant trades per hour. `history`: daily midpoints before NOW."""
+            rivals=(0, 0), settings=Settings(), asks=None):
+        """`buys` and `sells`: instant trades per hour. `history`: daily midpoints before NOW.
+        `asks`: sell-offer levels (price, units, orders); by default one deep level at `ask`."""
         if history:
             samples = [(NOW - offset * DAY_MS, mid * 1.001, mid * 0.999)
                        for offset, mid in enumerate(history, start=1)]
@@ -35,7 +36,7 @@ class Market:
                    "ask_units_top": 1000, "bid_units_top": 1000,
                    "ask_orders_1pct": rivals[0], "bid_orders_1pct": rivals[1],
                    "instant_buys_7d": buys * 168, "instant_sells_7d": sells * 168}
-        asks = [(ask, 10**9, 1)] if ask else []
+        asks = asks if asks is not None else [(ask, 10**9, 1)] if ask else []
         bids = [(bid, 10**9, 1)] if bid else []
         book = market.Book(NOW, summary, asks, bids)
         self.profiles[product_id] = profile.build(self.db, book, product_id, 1, settings)
@@ -239,6 +240,27 @@ class CraftTest(unittest.TestCase):
         row = next(row for row in rows if row.action.endswith(" V"))
         self.assertAlmostEqual(row.profit, undercut(2_600_000.0) * (1 - TAX)
                                - 16 * outbid(100_000.0))
+
+    def test_rows_say_what_the_inputs_cost_bought_now(self):
+        m = self.market
+        m.add("BLOCK", 2000.0, 1900.0, buys=30)
+        m.add("RAW", 11.0, 10.0, sells=10_000, asks=[(11.0, 100, 2), (12.0, 1000, 5)])
+        m.add("ENCHANTMENT_ULTIMATE_TEST_1", 110_000.0, 100_000.0, sells=50,
+              asks=[(110_000.0, 10, 3), (115_000.0, 4, 1)])
+        m.add("ENCHANTMENT_ULTIMATE_TEST_5", 2_600_000.0, 2_400_000.0, buys=1)
+        recipes = [Recipe(1, "BLOCK", "crafting", 2, None, None, {"RAW": 160})]
+        rows, _ = craft.run(recipes, m.profiles, Settings(), {})
+        block = next(row for row in rows if row.product_id == "BLOCK")
+        self.assertEqual(block.details["Inputs bought now"], 100 * 11.0 + 60 * 12.0)
+        self.assertAlmostEqual(block.details["Profit if bought now"],
+                               undercut(2000.0) * (1 - TAX) * 2 - 1820.0)
+        self.assertAlmostEqual(block.details["Input cost"], 160 * outbid(10.0))
+        # Only 14 level I books are on offer, so 16 can't be bought now.
+        book = next(row for row in rows if row.action.startswith("Combine 16"))
+        self.assertIsNone(book.details["Inputs bought now"])
+        self.assertIsNone(book.details["Profit if bought now"])
+        self.assertEqual(list(block.details)[:5], ["Return", "Sell offer", "Input cost",
+                                                   "Inputs bought now", "Profit if bought now"])
 
     def test_levels_that_probably_only_drop_are_left_out(self):
         m = self.market

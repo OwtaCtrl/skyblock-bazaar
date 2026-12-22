@@ -36,7 +36,7 @@ PASSWORD_ENV = "SITE_PASSWORD"
 WEB = Path(__file__).resolve().parent / "web"
 PAGES = ["index.html", "style.css", "app.js", "lock.js", "format.js", "item.js", "lists.js",
          "live.js"]
-DATA_VERSION = 3
+DATA_VERSION = 4
 
 # Number formats from the workbook, as the names the pages use (web/format.js).
 FORMATS = {None: "text", lists.COINS: "int", lists.UNITS: "int", workbook.COINS: "one",
@@ -101,9 +101,14 @@ def _list(spec, items):
     limits (web/lists.js), so the cut isn't made here."""
     detail_names = list(items[0].details) if items else []
 
+    def sample(name):   # the column's first value, for its number format
+        return next((item.details[name] for item in items
+                     if item.details.get(name) is not None), None)
+
     def row(item):
         least, hour = lists.capital_needs(spec.key, item)
         return {"action": item.action, "product_id": item.product_id,
+                "lead": spec.lead[1](item) if spec.lead else None,
                 "values": [value(item) for _, value, _, _ in spec.columns],
                 "warnings": " ".join(item.warnings), "reason": item.reason,
                 "highlight": item.highlight, "flagged": item.flagged,
@@ -112,13 +117,27 @@ def _list(spec, items):
 
     return {
         "key": spec.key, "title": spec.title, "note": spec.note,
+        "lead": {"header": spec.lead[0], "format": "text", "meaning": spec.lead[2]}
+        if spec.lead else None,
         "columns": [{"header": header, "format": _fmt(number_format), "meaning": meaning}
                     for header, _, number_format, meaning in spec.columns],
-        "detail_columns": [{"header": name,
-                            "format": _fmt(lists.detail_format(name, items[0].details.get(name)))}
+        "detail_columns": [{"header": name, "format": _fmt(lists.detail_format(name, sample(name)))}
                            for name in detail_names],
         "rows": [row(item) for item in items],
     }
+
+
+# The website's Item page adds the cost of buying the quantity now, from the live order book
+# that Refresh prices downloads. The workbook has no order books, so its Item tab goes without.
+BUY_NOW = ("buy_now", "Cost to buy now", ("buy_now",), lists.COINS, None)
+
+
+def _item_layout():
+    """workbook.ITEM_LAYOUT with BUY_NOW after the cost at the highest order, whose note
+    (pointing the workbook here) is dropped."""
+    return [(title, [line for item in item_lines
+                     for line in ([(*item[:4], None), BUY_NOW] if item[0] == "cost" else [item])])
+            for title, item_lines in workbook.ITEM_LAYOUT]
 
 
 def _without_quick_forge(report):
@@ -210,7 +229,7 @@ def export(report, without_quick_forge=None):
                         "source": source if isinstance(source, str) else list(source),
                         "format": _fmt(number_format), "note": note}
                        for name, label, source, number_format, note in item_lines]}
-            for title, item_lines in workbook.ITEM_LAYOUT],
+            for title, item_lines in _item_layout()],
         "default_item": next((p.name for _, product in reversed(report.watched) if product
                               for p in report.profiles if p.product_id == product), None),
         "about": workbook.about_rows(),

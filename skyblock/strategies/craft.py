@@ -2,7 +2,8 @@
 
 Inputs are bought with buy orders at #1 and the output sold with a sell offer
 at #1, after tax. Rows are ranked by hourly profit capacity: profit per craft
-times the crafts per hour instant buyers of the output take.
+times the crafts per hour instant buyers of the output take. For comparison,
+each row also says what the inputs cost bought at once from the sell offers.
 
 Book combining: two books of one level make one of the next level, so 2^n books
 of level L make one of level L+n. Only targets up to level V are listed.
@@ -15,6 +16,7 @@ itself isn't counted.
 
 import re
 
+from ..book import fill
 from ..fmt import coins
 from . import Row, buy_order_price, ranked, sell_offer_price, warnings
 
@@ -49,6 +51,10 @@ def _row(action, product_id, output, output_count, inputs, profiles, settings, r
     profit = value - cost
     if profit <= 0 or profit / cost < settings.min_return:
         return None
+    # Buying the inputs at once instead, from the lowest sell offers up. None when the
+    # visible offers hold too few.
+    fills = [fill(profiles[item].book.asks, count) for item, count in inputs.items()]
+    now = sum(f.coins for f in fills) if all(f.complete for f in fills) else None
     crafts_per_hour = output.instant_buys_per_hour / output_count
     if crafts_per_hour <= 0:
         return None
@@ -66,7 +72,9 @@ def _row(action, product_id, output, output_count, inputs, profiles, settings, r
         flagged=bool(output.flags),
         highlight=bool(output.highlights),
         reason=reason + f" Sells for {coins(value)} after tax.",
-        details={"Return": profit / cost, "Sell offer": sell, "Input cost": cost, **extra})
+        details={"Return": profit / cost, "Sell offer": sell, "Input cost": cost,
+                 "Inputs bought now": now,
+                 "Profit if bought now": None if now is None else value - now, **extra})
 
 
 def recipes(all_recipes, profiles, settings):

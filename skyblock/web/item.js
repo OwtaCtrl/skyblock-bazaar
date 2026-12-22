@@ -1,5 +1,9 @@
 // The Item page's figures, computed like the workbook's Item tab formulas.
-// The layout (data.item_layout) comes from skyblock/workbook.py's ITEM_LAYOUT.
+// The layout (data.item_layout) comes from skyblock/workbook.py's ITEM_LAYOUT, plus the
+// cost to buy now (skyblock/website.py's BUY_NOW), which needs the live order book.
+
+import { format } from "./format.js";
+import { fill } from "./live.js";
 
 export function columnIndex(market) {
   return Object.fromEntries(market.columns.map((column, index) => [column.header, index]));
@@ -15,8 +19,22 @@ export function findProduct(market, typed) {
   return market.rows.findIndex((row) => String(row[column["Product ID"]]).toLowerCase() === wanted);
 }
 
-// Sections of {label, value, format, note} for one market row and quantity.
-export function itemLines(layout, market, rowIndex, quantity, settings) {
+// What buying `quantity` now from the sell offers costs: {value, note}. `live` is null before
+// Refresh prices, and `book` null when the item wasn't in the download.
+function buyNow(quantity, live, book) {
+  if (!live) return { value: "n/a", note: "Click Refresh prices to see it" };
+  if (!book) return { value: "n/a", note: "Not in the latest download" };
+  if (!book.asks.length) return { value: "n/a", note: "No sell offers right now" };
+  const taken = fill(book.asks, quantity);
+  if (!taken.complete) {
+    return { value: "n/a", note: `The visible sell offers hold only ${format(taken.units, "int")} units` };
+  }
+  return { value: taken.coins, note: `From the live sell offers, up to ${format(taken.worst, "one")} each` };
+}
+
+// Sections of {label, value, format, note} for one market row and quantity. `live` is the
+// latest refresh, if any, and `book` the item's order book in it.
+export function itemLines(layout, market, rowIndex, quantity, settings, { live = null, book = null } = {}) {
   const column = columnIndex(market);
   const row = market.rows[rowIndex];
   const values = {};
@@ -38,6 +56,10 @@ export function itemLines(layout, market, rowIndex, quantity, settings) {
         value = typeof base === "number" ? quantity * base : "n/a";
       } else if (source[0] === "orders") {
         value = Math.ceil(quantity / settings.max_units_per_buy_order);
+      } else if (source[0] === "buy_now") {
+        const now = buyNow(quantity, live, book);
+        values[line.name] = now.value;
+        return { ...line, ...now };
       } else {
         value = "n/a";
       }

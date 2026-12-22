@@ -8,7 +8,7 @@ import { chartSeries, columnIndex, findProduct, itemLines } from "./item.js";
 import { viewList } from "./lists.js";
 import { BAZAAR_URL, refresh } from "./live.js";
 
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 const REFRESH_PAUSE_MS = 20000;   // between live refreshes, to go easy on Hypixel's API
 const STALE_HOURS = 8;
 const MARKET_LIMIT = 500;
@@ -378,12 +378,13 @@ function listTable(list, rows, { reason = true, details = false } = {}) {
   const extra = details ? list.detail_columns : [];
   return el("div", { class: "scroll" }, el("table", { class: "list" },
     el("thead", {}, el("tr", {},
-      el("th", {}, "Action"), list.columns.map(headerCell),
+      el("th", {}, "Action"), list.lead ? headerCell(list.lead) : null, list.columns.map(headerCell),
       el("th", { title: "Market warnings for the item, such as spikes or a thin top." }, "Warnings"),
       reason ? el("th", { title: "What to do, in a sentence." }, "Reason") : null,
       extra.map(headerCell))),
     el("tbody", {}, rows.map((row) => el("tr", { class: row.highlight ? "highlight" : null },
       el("td", { class: "action" }, itemLink(row.product_id, row.action)),
+      list.lead ? el("td", { class: "lead" }, row.lead ?? "") : null,
       row.values.map((value, index) => {
         const cell = valueCell(value, list.columns[index].format);
         if (index === 0 && row.capped) {
@@ -534,7 +535,8 @@ function itemPage(target) {
     localStorage.setItem("item", productId(index));
     localStorage.setItem("quantity", String(amount));
     history.replaceState(null, "", `#item/${encodeURIComponent(productId(index))}`);
-    const sections = itemLines(data.item_layout, market, index, amount, data.settings);
+    const sections = itemLines(data.item_layout, market, index, amount, data.settings,
+                               { live, book: live?.books.get(productId(index)) ?? null });
     body.replaceChildren(
       el("h2", {}, name(index), " ", el("span", { class: "product-id" }, productId(index))),
       el("div", { class: "cards" }, sections.map((part) => el("section", { class: "card" },

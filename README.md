@@ -60,6 +60,8 @@ The workbook is the website's **Workbook** download; a local `update` builds the
 **The lists on Flip, Make and Today:**
 - Every list has the same columns: action, the strategy's ranking measure, profit, capital, best-case time, flow, competition, break-even drop, warnings and a one-line reason. Detail columns follow, grouped and collapsed: click **+** above the column letters to show them.
 - Prices assume buy orders and sell offers at #1, after tax. Every time is a best case for someone holding #1.
+- Crafting and book-combining rows also show **Inputs bought now** and **Profit if bought now**: the inputs taken at once from the lowest sell offers up, for example all 16 level I books. These read n/a when the visible sell offers hold too few.
+- On the website, the Forge list's second column is **Forge time**, with Quick Forge as set and the current mayor. In the workbook it is the "Forge hours" detail column.
 - There is no assumed share of the market. The flow and competition columns show how much there is to share.
 - Today shows the top rows whose prices aren't in doubt. A spike, a thin top or an empty side keeps a row on the Flip or Make tab only, and Today says how many.
 - **Green rows** have an unusually wide spread in a busy market (above 50% by default). Such gaps come from sudden moves or impatient traders and can be worth acting on. They stay on Today, shaded, because they may close quickly.
@@ -75,7 +77,7 @@ The workbook is the website's **Workbook** download; a local `update` builds the
 **Item tab:**
 - Names must match the Market tab. Capitals don't matter.
 - The best-case times assume you hold #1 and take every instant trade on your side. They are lower bounds.
-- For an exact fill price at your quantity, use `check`.
+- For the cost of buying your quantity now, use the website's Item page after **Refresh prices**. Locally, `check` gives the same.
 
 Times on Today are your computer's local time. History days are UTC days.
 
@@ -131,7 +133,7 @@ A run that fails before step 4 saves nothing. One that fails at the website keep
 - **The database files** on the release are compressed and encrypted with AES-256-GCM using the `DB_KEY` secret. Without the key they can't be read. Full order books are kept for 14 days, and everything else for good.
 - **The website** is at the repository's GitHub Pages address (Settings → Pages). It asks for the `SITE_PASSWORD` password, and can remember it on that computer until you click **Lock**. Its pages mirror the workbook: Today, Flip, Make, Item (any product, with a 30-day chart), Market, History and About. **Workbook** downloads the same figures as an .xlsx file. A banner warns when the prices are more than 8 hours old. It is laid out for a desktop screen.
 - **Capital and Quick Forge** sit in the bar under the header and are saved in that browser only. Type your capital as players write it (`1.5b`, `250m`, `40k`). Rows that need more than it are left out: one unit for a flip, one craft, or one Forge job. Hourly profit capacities are scaled down, shown in italics, when an hour of trading costs more than your capital, and Forge rows say how many of your jobs it covers. The Quick Forge switch shows every Forge figure with your `quick_forge` setting or without it. The workbook download always uses `settings.toml` as it is.
-- **Refresh prices** in the header fetches the Bazaar straight from Hypixel (about 0.5 MB) and recalculates the flips, on Flip and Today, and the Market and Item figures with it. Figures that need history stay from the latest run: the 3-day and 7-day levels, the usual daily move, change rates and Skytrack. So do the Forge and craft lists. The status line says which prices are live. The button rests 20 seconds after a refresh, and reloading the page goes back to the run's prices.
+- **Refresh prices** in the header fetches the Bazaar straight from Hypixel (about 0.5 MB) and recalculates the flips, on Flip and Today, and the Market and Item figures with it. Figures that need history stay from the latest run: the 3-day and 7-day levels, the usual daily move, change rates and Skytrack. So do the Forge and craft lists. The status line says which prices are live. With the live order book, the Item page also shows the cost of buying your quantity now from the sell offers. The button rests 20 seconds after a refresh, and reloading the page goes back to the run's prices.
 - **What is public:** the page code in `skyblock/web`, like the rest of the repository. Every figure is in `data.bin` and the workbook in `workbook.bin`, both encrypted with AES-256-GCM under a key derived from the password (PBKDF2-SHA256, 600,000 rounds). Without the password they can't be read.
 - **To build the site locally,** run `SITE_PASSWORD=<the password> .venv/bin/skyblock --db copy.sqlite3 site site`, then serve the `site` folder, for example with `.venv/bin/python -m http.server --directory site`. Opening `index.html` as a file doesn't work, because browsers block the data download from a file.
 - **To work with the database locally,** download the newest file from the release, then run `DB_KEY=<the key> .venv/bin/skyblock --db copy.sqlite3 vault unpack skyblock-<time>.sqlite3.enc`. Don't upload a local database over the job's copy unless the job is switched off, or the two histories fork.

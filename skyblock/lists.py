@@ -5,12 +5,18 @@ Every list has the same shape: Action, seven numeric columns in a fixed order
 competition, break-even drop), Warnings and Reason. Strategy-specific detail
 columns follow, grouped and collapsed. Today shows the first few rows of each
 list with the same columns.
+
+On the website a list can also have a lead column right after Action: the Forge
+list shows each job's Forge time there. The workbook keeps the shared layout,
+with Forge hours among the detail columns.
 """
 
 from dataclasses import dataclass
 
 from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
+
+from .fmt import duration
 
 COINS = "#,##0"
 DECIMAL = "0.00"
@@ -34,6 +40,7 @@ class ListSpec:
     title: str
     note: str
     columns: tuple   # seven (header, function of a row, number format, meaning)
+    lead: tuple | None = None   # website only: (header, function of a row giving text, meaning)
 
 
 def _detail(name):
@@ -58,7 +65,9 @@ FORGE = ListSpec(
       "Units of the output bought instantly per hour. Your sell offers fill from these."),
      ("Rival offers", lambda r: r.contest, UNITS,
       "Sell offers for the output within 1% of the lowest."),
-     SHARED_RISK))
+     SHARED_RISK),
+    lead=("Forge time", lambda r: duration(r.details.get("Forge hours")),
+          "Time in the Forge per job, with Quick Forge as set and the current mayor."))
 
 CRAFT = ListSpec(
     "craft", "Crafting and book combining",
