@@ -4,8 +4,9 @@ Bazaar terms follow skyblock.hypixel: ask = lowest sell offer, bid = highest
 buy order. Times are Unix milliseconds in UTC.
 
 Retention: the per-product summary of every snapshot is kept permanently.
-Full order-book depth is kept only for recent snapshots, because it is about
-40 times larger and only the latest book is needed to price a trade.
+Full order-book depth is kept for 14 days. It is about 40 times larger than
+the summaries, and pricing a trade needs only the latest book; the extra days
+are kept in case later features want them.
 """
 
 import json
@@ -14,7 +15,7 @@ from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "skyblock.sqlite3"
 SCHEMA_VERSION = 1
-DEPTH_RETENTION_MS = 7 * 24 * 3600 * 1000
+DEPTH_RETENTION_MS = 14 * 24 * 3600 * 1000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots (

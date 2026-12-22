@@ -87,7 +87,7 @@ Each fetch handles every source separately, so one failure doesn't stop the rest
 
 | Source | Fetched | Stored |
 |---|---|---|
-| Hypixel Bazaar | Every run | Per-product summary of each snapshot, kept permanently: best ask and bid, units and orders at the top, within 1% and within 5%, side totals and 7-day volumes. Full depth (up to 30 levels per side) for the last 7 days |
+| Hypixel Bazaar | Every run | Per-product summary of each snapshot, kept permanently: best ask and bid, units and orders at the top, within 1% and within 5%, side totals and 7-day volumes. Full depth (up to 30 levels per side) for the last 14 days |
 | Hypixel election | Every run | Mayor, minister, perks and any election in progress |
 | Hypixel items | When older than 20 hours | Names, tiers and NPC sell prices |
 | NEU recipes | Checked when older than 20 hours. Downloaded (about 23 MB) only when the repository changed | Forge recipes with base durations, and crafting recipes, with IDs converted to Hypixel's form (`INK_SACK-3` becomes `INK_SACK:3`) |

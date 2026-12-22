@@ -45,16 +45,17 @@ class StoreTest(unittest.TestCase):
                       if summary["product_id"] == "ENCHANTED_DIAMOND")
         self.assertEqual({key: row[key] for key in parsed}, parsed)
 
-    def test_depth_is_pruned_but_summaries_stay(self):
-        old = self.snapshot_at(-8 * DAY_MS)
+    def test_depth_is_kept_for_14_days_but_summaries_stay(self):
+        old = self.snapshot_at(-15 * DAY_MS)
+        last_week = self.snapshot_at(-8 * DAY_MS)
         recent = self.snapshot_at(-1 * DAY_MS)
-        for snapshot in (old, recent, self.snapshot):
+        for snapshot in (old, last_week, recent, self.snapshot):
             store.save_snapshot(self.db, snapshot, fetched_ms=1)
         deleted = store.prune_depth(self.db)
         self.assertEqual(deleted, len(old.levels))
         kept = {row[0] for row in self.db.execute("SELECT DISTINCT snapshot_ms FROM book_levels")}
-        self.assertEqual(kept, {recent.snapshot_ms, self.snapshot.snapshot_ms})
-        self.assertEqual(count(self.db, "book_summary"), 3 * len(self.snapshot.summaries))
+        self.assertEqual(kept, {last_week.snapshot_ms, recent.snapshot_ms, self.snapshot.snapshot_ms})
+        self.assertEqual(count(self.db, "book_summary"), 4 * len(self.snapshot.summaries))
 
     def test_samples_are_added_once(self):
         samples = [(1000, 5.0, 4.0), (2000, None, 4.1)]
