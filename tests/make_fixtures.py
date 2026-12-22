@@ -5,9 +5,15 @@ Run from the project root with: .venv/bin/python tests/make_fixtures.py
 The script fetches live data and keeps a small subset, so the fixtures stay
 readable and the repository stays small. Rerunning it changes the data, and
 tests that check specific values may need updating afterwards.
+
+The Skytrack sample is made up, in Skytrack's format: the repository is public
+and must not republish Skytrack's data. Regenerate only that file with
+  .venv/bin/python tests/make_fixtures.py --skytrack-only
 """
 
 import json
+import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -19,11 +25,10 @@ BAZAAR_URL = "https://api.hypixel.net/v2/skyblock/bazaar"
 ITEMS_URL = "https://api.hypixel.net/v2/resources/skyblock/items"
 ELECTION_URL = "https://api.hypixel.net/v2/resources/skyblock/election"
 NEU_URL = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/items/{}.json"
-SKYTRACK_URL = "https://skytrack.twango.dev/data/items/{}.json"
 
 # Each product covers a case the tests or later phases need.
 PRODUCTS = {
-    "ENCHANTED_DIAMOND": "liquid market, Skytrack sample",
+    "ENCHANTED_DIAMOND": "liquid market, made-up Skytrack-format sample",
     "ENCHANTED_DIAMOND_BLOCK": "Forge input for Refined Diamond",
     "REFINED_DIAMOND": "Forge output that trades on the Bazaar",
     "FLAWLESS_RUBY_GEM": "Forge input for Perfect Ruby",
@@ -54,6 +59,51 @@ NEU_ITEMS = [
 
 SKYTRACK_ITEM = "enchanted-diamond"
 SKYTRACK_DAYS = 2
+SKYTRACK_SEED = 20261222
+
+
+def skytrack_sample(capture_s, days=SKYTRACK_DAYS, seed=SKYTRACK_SEED):
+    """Made-up 5-minute quotes in Skytrack's format for the completed UTC days before capture.
+
+    Rows are [unix seconds, ask, bid], about 300 s apart with jitter and a few missing,
+    like the real feed. Prices wander around 1,400 coins with a spread of about 3%.
+    """
+    rng = random.Random(seed)
+    midnight = int(capture_s) // 86400 * 86400
+    raw, ask, bid = [], 1400.0, 1358.0
+    for slot in range(days * 288):
+        if rng.random() < 0.35:  # the ask moves, drifting back toward a 3% spread
+            ask *= 1 + rng.choice((-1, 1)) * rng.uniform(0.001, 0.01)
+            ask = max(bid * 1.005, ask + 0.3 * (bid * 1.03 - ask))
+        if rng.random() < 0.35:
+            bid = min(ask * 0.995, bid * (1 + rng.choice((-1, 1)) * rng.uniform(0.001, 0.01)))
+        if rng.random() < 0.01:
+            continue  # the real feed skips a sample now and then
+        when = midnight - days * 86400 + slot * 300 + 6 + rng.randint(-20, 20)
+        raw.append([when, round(ask, 1), round(bid, 1)])
+    hourly = []
+    for start in range(midnight - days * 86400, midnight, 3600):
+        rows = [row for row in raw if start <= row[0] < start + 3600]
+        if rows:
+            hourly.append([start, round(sum(r[1] for r in rows) / len(rows), 1),
+                           round(sum(r[2] for r in rows) / len(rows), 1)])
+    asks = [row[1] for row in raw]
+    low, high = asks.index(min(asks)), asks.index(max(asks))
+    last_day = [row for row in raw if row[0] >= raw[-1][0] - 86400]
+    change = last_day[-1][1] - last_day[0][1]
+    return {"bazaar": {
+        "summary": {
+            "sampleCount": len(raw), "firstTracked": raw[0][0], "lastTracked": raw[-1][0],
+            "low": {"t": raw[low][0], "value": raw[low][1]},
+            "high": {"t": raw[high][0], "value": raw[high][1]},
+            "day": {"seconds": 86400, "startAt": last_day[0][0], "endAt": last_day[-1][0],
+                    "start": last_day[0][1], "end": last_day[-1][1], "change": round(change, 1),
+                    "changePct": change / last_day[0][1]},
+        },
+        "raw": raw,
+        "hourly": hourly,
+        "daily": [],
+    }}
 
 
 def fetch(url):
@@ -86,23 +136,24 @@ def main():
     for item in NEU_ITEMS:
         save(f"neu/{item}.json", fetch(NEU_URL.format(item)))
 
-    # Keep the last few completed UTC days of 5-minute quotes.
-    skytrack = fetch(SKYTRACK_URL.format(SKYTRACK_ITEM))
-    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
-    start = midnight.timestamp() - SKYTRACK_DAYS * 86400
-    skytrack["bazaar"]["raw"] = [row for row in skytrack["bazaar"]["raw"]
-                                 if start <= row[0] < midnight.timestamp()]
-    skytrack["bazaar"]["hourly"] = skytrack["bazaar"]["hourly"][-48:]
-    save(f"skytrack/{SKYTRACK_ITEM}.json", skytrack)
+    save(f"skytrack/{SKYTRACK_ITEM}.json", skytrack_sample(bazaar["lastUpdated"] / 1000))
 
     save("manifest.json", {
         "captured_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "bazaar_last_updated_ms": bazaar["lastUpdated"],
         "products": PRODUCTS,
         "neu_items": NEU_ITEMS,
-        "skytrack": {"item": SKYTRACK_ITEM, "completed_utc_days": SKYTRACK_DAYS},
+        "skytrack": {"item": SKYTRACK_ITEM, "completed_utc_days": SKYTRACK_DAYS, "made_up": True},
     })
 
 
+def skytrack_only():
+    manifest = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+    save(f"skytrack/{SKYTRACK_ITEM}.json", skytrack_sample(manifest["bazaar_last_updated_ms"] / 1000))
+    manifest["products"]["ENCHANTED_DIAMOND"] = PRODUCTS["ENCHANTED_DIAMOND"]
+    manifest["skytrack"]["made_up"] = True
+    save("manifest.json", manifest)
+
+
 if __name__ == "__main__":
-    main()
+    skytrack_only() if "--skytrack-only" in sys.argv else main()

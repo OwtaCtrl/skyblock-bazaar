@@ -16,14 +16,16 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
   - Number formats.
   - The collapsed detail-column groups on Flip and Make.
   - The green highlight fill.
-- **Phase 5 (PLAN.md section 11) is "later":** price alerts for watched items, background collection on the home PC, and optional current positions on Settings. The user hasn't picked the next phase. Plan it with them before writing code. Docker came up and was parked. It is worth revisiting with background collection: it would mean Docker Desktop and WSL2 on the PC, a timezone setting, and the launcher opening the file from outside the container.
+- **Phase 5 is agreed (2026-12-22, PLAN.md section 11) and not started:** collection on GitHub Actions four times a day, the full database encrypted on a release, and a password-protected GitHub Pages website that replaces the workbook. Price alerts and positions moved to "Later".
+- **Accounts and this laptop's setup are in `LOCAL.md`,** which git ignores and is never pushed. Read it before any git or GitHub step. The repository will be public, so never put account names, email addresses or machine details into tracked files.
+- **Before the first push (step 1 of phase 5):** rewrite the existing commits to the private account's name and no-reply address, and replace the real Skytrack test sample with made-up data throughout the history. Ask the user before rewriting or pushing.
 - **History builds up over time.** Only a handful of items have Skytrack history: the 12 watched gems, plus a few fetched while testing `check`, which fetches it for the items it checks. Every other item gets one Hypixel sample per `update`, plus the imported 2026-12-14 sample. So most items have a 3-day and 7-day level from a single day, and their rows say "Only 1 of the last 7 days have price history". Volatility needs more days, so spikes can't be detected yet. Patient-flip exits rest on that one older day and today's offer. This improves with each daily run.
 
 ## Working rules (from the user)
 
 - Use only the project `.venv` (`.venv/bin/python`, `.venv/bin/skyblock`). Never run or touch the global Python.
 - Commit only when asked, on `main`. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. The old v1 workbooks in `outputs/` stay out of git (`outputs/` is ignored).
-- No scheduled jobs on the user's own machines, and don't open the workbook (`update --no-open`). The user plays on a Windows PC with LibreOffice and no Excel.
+- No scheduled jobs on the user's own machines. Jobs hosted on GitHub are fine. Don't open the workbook automatically (`update --no-open`). The user plays on a Windows PC with LibreOffice and no Excel.
 - Plan first, then build. Avoid adding fixes on top of fixes. Keep the interface simple.
 - Don't assume what share of market flow the user captures. Show flow and competition, and let the user judge.
 - Don't hide market anomalies the user could profit from, such as wide spreads. Highlight them. The player base is young and impulsive, and the user trades on that. Only doubts about the price itself keep a row off Today: spikes, thin tops and empty sides.
@@ -33,7 +35,7 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 
 - Tax is 1.125% (free Bazaar Flipper level). 21 order slots. At most 1b coins in sell offers at once. At most 71,680 units per buy order. Orders expire after 7 days. Daily order-value limit 15b (wiki, unconfirmed).
 - Forge time = base × (1 − 0.30 Quick Forge) × (1 − mayor's reduction). The reductions multiply. A Perfect gem takes 10h 30m under Cole. The user has 7 Forge slots (the default setting).
-- Mayor is Cole (Molten Forge −25%, Mining Fiesta), minister Aatrox, as of 2026-12-17.
+- Mayor was Cole (Molten Forge −25%, Mining Fiesta) with minister Aatrox on 2026-12-17. By 2026-12-22 it was Paul. The tool reads the mayor from the API.
 - Crystals count as free, and all recipes count as unlocked. Main gems: Jade, Sapphire, Amber, Amethyst, Topaz, with Ruby as a reference. Gem tiers go Rough → Flawed → Fine → Flawless (80 of each make one of the next, by crafting), then 5 Flawless + 1 crystal make a Perfect in the Forge.
 - The user's benchmark: combining 16 level I books into a level V for about 2–2.5m.
 
@@ -70,7 +72,7 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 - `tests/test_strategies.py` builds made-up markets through `profile.build()` with its `Market` helper.
 - After each phase, inject bugs on purpose and confirm the tests fail.
   - Copy `skyblock/` and `tests/` to a temporary folder for each bug, apply one text replacement, and run the tests there with `PYTHONPATH` set to the copy.
-  - The script lived in the session scratchpad, which may have been cleared. It's about 40 lines to rewrite.
+  - The script lived in the session scratchpad (path in `LOCAL.md`), which may have been cleared. It's about 40 lines to rewrite.
   - Test modules bind imports when first loaded, so only inject bugs in fresh processes.
 - Tests must stay offline. Default arguments bind at import, so don't default a parameter to `http.fetch_json`. Look it up at call time, as `update.run` does, or a patch won't reach it.
 - A live check is `.venv/bin/skyblock update --no-open`, about 8 to 12 seconds. `--offline` rebuilds in about 2 seconds.

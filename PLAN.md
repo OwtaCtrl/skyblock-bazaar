@@ -1,6 +1,6 @@
 # Plan: SkyBlock trading assistant, version 2
 
-Status: agreed 2026-12-17. All open questions are settled. Phases 0 to 4 are built; phase 5 is for later.
+Status: agreed 2026-12-17. Phases 0 to 4 are built, and version 1 is retired. Phase 5, agreed 2026-12-22, moves collection to GitHub and replaces the workbook with a private website. Where sections 2, 5 and 12 describe the workbook routine, phase 5 in section 11 takes precedence.
 
 ## 1. Why a plan
 
@@ -266,10 +266,72 @@ Each phase ends with something usable.
      - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
      - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
      - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
-5. **Later:**
+5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Not started.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
+
+   **Account and repository**
+   - A public repository, `skyblock-bazaar`, on the user's private GitHub account. Account names and this laptop's git setup are kept in the git-ignored `LOCAL.md`, never in tracked files.
+   - The existing commits carry an author name and email that must not become public. Before the first push they are rewritten to the private account's name and GitHub no-reply address. In the same rewrite, the real Skytrack test sample is replaced by made-up data in the same format, so the public repository holds none of Skytrack's data. This is safe only because nothing has been pushed yet.
+   - Checked 2026-12-22 with a throwaway private repository: GitHub's job machines reach the Hypixel API, Skytrack, the GitHub API and the NEU download without being blocked.
+
+   **The scheduled job (GitHub Actions)**
+   - Runs four times a day at odd minutes, which GitHub delays less than the full hour: 02:17, 08:17, 14:17 and 20:17 UTC. It can also be started by hand. Nothing else can start it, so a stranger's pull request can never run it or reach its secrets.
+   - Each run: restore the database → collect → trim old order books → check the database is intact → build the website → save the database → publish the website.
+   - Runs are queued, never overlapping. A run that fails saves and publishes nothing, and GitHub emails the user.
+   - Skytrack history for watched items is fetched once a day, because each request already covers about 35 days.
+   - The NEU version check uses the job's own GitHub token, because GitHub limits unauthenticated requests from its shared machines.
+   - Public repositories get unlimited free minutes on GitHub's standard machines. A run takes one to two minutes.
+   - **Keep-alive:** GitHub switches off scheduled jobs in a public repository after 60 days without activity. The job commits one line to the README once a week with the time of the latest run. That is the only commit it ever makes.
+   - Job logs are public. They show which steps ran and their status, never prices, settings or secrets.
+
+   **The database**
+   - One SQLite file, as now. It never goes into git.
+   - It lives as a file attached to a GitHub release (the repository's downloads shelf). Each run downloads it, adds the new data and puts the updated copy back. The new copy is uploaded before the old one is removed, and the last three copies are kept, so a broken run can always be undone.
+   - Before upload it is compressed and encrypted with a random key (`DB_KEY`). Without the key nobody can read it, even though the shelf is public. Without the key the history is also lost, so the key is backed up (see Secrets).
+   - **Retention:** full order books are kept for **14 days** instead of 7, which gives the user time to decide whether to build on them. Best prices, volumes and every other table are kept for good.
+   - **Size:** about 190 MB uncompressed for 14 days of order books (about 44 MB compressed), plus about 135 MB a year compressed for everything else. GitHub allows 2 GiB per release file.
+   - The first run starts from the current local `skyblock.sqlite3`, which already holds Skytrack history for 17 items and the imported 2026-12-14 snapshot. After that the local copy is no longer updated.
+
+   **The website (GitHub Pages)**
+   - Built by the job after each run and published straight from the job. The pages are never committed to git.
+   - The page code is public, like the rest of the repository. All data, meaning every price, list, chart and setting default, sits in encrypted files.
+   - **Password:** the browser asks for it, derives the key from it with PBKDF2-SHA256 (600,000 rounds), and decrypts the data with AES-256-GCM. All of this uses the browser's built-in cryptography, so the page needs no outside libraries. The browser can remember the password on a trusted device. Search engines see only the password prompt.
+   - The password is strong (five or more random words), generated for this site only and used nowhere else. With a strong password, guessing is impractical even for someone who downloads the encrypted files.
+   - **Pages, mirroring the workbook:** Today, Flip, Make, Item (search any product and see its summary and chart), Market (sortable and filterable), History and About. The workbook itself is built in the same run and offered as a download behind the same password.
+   - The page shows the time of the latest run, and warns when the data is more than about 8 hours old.
+   - **Credits and notices:**
+     - "Not affiliated with or endorsed by Hypixel", as Hypixel's API policy requires. No Hypixel branding.
+     - Credit and a link for Skytrack.
+     - The NEU repository's MIT copyright notice.
+   - Because the site is private to the user, Skytrack's data is used and stored without asking: Skytrack publishes its data openly for use, and the only grey area was republishing it to others.
+
+   **Settings**
+   - The defaults live in a settings file in the repository and are used by every run.
+   - Forge slots are assumed maxed.
+   - **Quick Forge:** every Forge figure is calculated twice, with 30% off and with none, and the page has a switch between the two.
+   - Values that only filter or re-sort the lists, starting with available capital, are typed into the page and saved in that browser. They don't follow the user between devices.
+
+   **Live refresh**
+   - A button fetches the current Bazaar straight from Hypixel in the browser. Hypixel allows this (checked 2026-12-22), and each press downloads about 0.5 MB.
+   - It recalculates the flips and the Item page with the fresh prices. Everything based on history, such as baselines, volatility, competition and Skytrack figures, comes from the latest run. Forge and craft lists stay at the latest run's prices.
+   - This needs the flip calculations in JavaScript as well as Python. Both versions must pass one shared set of test cases, so they can't drift apart.
+
+   **Secrets**
+   - `SITE_PASSWORD` and `DB_KEY` are stored as GitHub Actions secrets. GitHub never shows a secret again after it's saved.
+   - Claude generates both on this laptop without printing them into the conversation. The user copies them into the password manager, which is the main copy. A text file in a separate private repository on the same account, `skyblock-bazaar-passwords`, is the spare.
+   - The spare lives on the same account as the database. If the account is lost, both go together, which is why the password manager copy matters.
+
+   **Build order**
+   1. **Repository:** rewrite the commit emails, create the repository, push, set the secrets, change the order-book retention to 14 days.
+   2. **Collector job:** restore, collect, save and keep-alive, checked with runs started by hand. Usable result: the database grows four times a day.
+   3. **Website:** the data export, the pages, encryption and publishing, with the latest run's prices and the default settings. Usable result: the site replaces the workbook.
+   4. **Settings on the page:** the Quick Forge switch and capital.
+   5. **Live refresh:** the flip calculations in JavaScript, with the shared test cases.
+
+   Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
+
+6. **Later:**
    - Price alerts for watched items.
-   - Background collection on the home PC.
-   - Optional current positions on Settings, valued at today's prices.
+   - Optional current positions, valued at today's prices.
 
 **Kept from v1:**
 
@@ -284,10 +346,10 @@ Each phase ends with something usable.
 
 ## 12. Settled decisions
 
-- **Spreadsheet app:** LibreOffice Calc on the Windows PC. The workbook also stays compatible with Google Sheets and Excel.
+- **Spreadsheet app:** LibreOffice Calc on the Windows PC. The workbook also stays compatible with Google Sheets and Excel. From phase 5 the workbook is a download from the website.
 - **Auction House:** out of scope. Forge recipes that involve Auction House items are listed but not priced.
 - **Forge time:** Quick Forge (−30%) and the mayor's Molten Forge (−25%) multiply. A Perfect gemstone under Cole reads 10h 30m.
 - **Bazaar limits:** 1.125% tax, 21 order slots, at most 1b coins in sell offers at once.
 - **Unlocks:** every recipe is assumed unlocked, and crystals count as free.
-- **Routine:** `update` runs about once a day from a desktop shortcut.
-- **Interface:** one workbook, no trade logging, and no assumed share of market flow.
+- **Routine:** until phase 5, `update` runs about once a day from a desktop shortcut. From phase 5, GitHub collects four times a day and the user only opens the website. No scheduled jobs run on the user's own machines.
+- **Interface:** one workbook until phase 5, then one password-protected website. No trade logging, and no assumed share of market flow.

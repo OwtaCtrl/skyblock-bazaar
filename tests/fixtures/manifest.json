@@ -2,7 +2,7 @@
  "captured_utc": "2026-12-17T13:37:05+00:00",
  "bazaar_last_updated_ms": 1797514606467,
  "products": {
-  "ENCHANTED_DIAMOND": "liquid market, Skytrack sample",
+  "ENCHANTED_DIAMOND": "liquid market, made-up Skytrack-format sample",
   "ENCHANTED_DIAMOND_BLOCK": "Forge input for Refined Diamond",
   "REFINED_DIAMOND": "Forge output that trades on the Bazaar",
   "FLAWLESS_RUBY_GEM": "Forge input for Perfect Ruby",
@@ -30,6 +30,7 @@
  ],
  "skytrack": {
   "item": "enchanted-diamond",
-  "completed_utc_days": 2
+  "completed_utc_days": 2,
+  "made_up": true
  }
 }

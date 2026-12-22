@@ -10,3 +10,5 @@ __pycache__/
 .~lock.*#
 # Hand-built v1 workbooks and generated reports stay local
 outputs/
+# Machine- and account-specific notes stay on this laptop
+LOCAL.md
