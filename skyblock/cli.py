@@ -99,9 +99,8 @@ def run_update(db, args):
     if not args.no_open:
         updater.open_file(args.workbook)
     # The workbook is built from stored data even when a source fails, but the
-    # failure should stay visible: the Windows launcher pauses on a non-zero exit.
-    # Skytrack problems only show on Today, or an item it doesn't track would
-    # stop the launcher every day.
+    # failure should stay visible as a non-zero exit. Skytrack problems only show
+    # on Today, or an item it doesn't track would make every update fail.
     core = [result for result in results if not result.source.startswith("Skytrack")]
     return 0 if all(result.ok for result in core) else 1
 

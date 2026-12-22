@@ -4,21 +4,17 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 
 ## State
 
-- Phases 0 to 4 are committed on `main`, and so is the wide-spread highlighting (`9580e38`).
+- Phases 0 to 5 are committed on `main`.
 - **Version 1 is retired** (2026-12-17, the user chose this before phase 5). `bazaar.py`, `session_plan.py` and `tests/test_v1_*.py` are removed, and `pyproject.toml` no longer lists them. `bazaar.sqlite3` is archived, outside git, at `outputs/v1/bazaar.sqlite3`. Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as `hypixel` history. PLAN.md (phase 4) and README.md record this. Check `git log` to see whether the retirement is committed yet.
 - 182 offline tests pass, including the website's JavaScript tests (run through `tests/test_website.py`, which needs Node.js; it skips them without it). The phase 4 bug-injection script holds 27 planted bugs, and each phase 5 step had its own planted-bug run; all were caught.
-- `outputs/Skyblock.xlsx` is current: rebuilt offline after the retirement.
+- `outputs/Skyblock.xlsx` is a local development build and is no longer kept current. The workbook the user gets is the website's download.
 
 ## Still open
 
-- **Check in LibreOffice on the Windows PC.** There's no LibreOffice on this Mac. The Item formulas were checked with the `formulas` package, installed temporarily into `.venv` and removed again. Still unchecked:
-  - The Item chart, especially whether days without data show as gaps.
-  - Number formats.
-  - The collapsed detail-column groups on Flip and Make.
-  - The green highlight fill.
+- **The LibreOffice checks were retired with `update.bat`** (2026-12-22, PLAN.md phase 5). The workbook is now a download from the website. The Item formulas were checked with the `formulas` package. Never checked in LibreOffice: the Item chart (gaps for days without data), number formats, the collapsed detail-column groups and the green fill. Fix them if the user reports a problem.
 - **Phase 5 (agreed 2026-12-22, PLAN.md section 11) is built:** collection on GitHub Actions four times a day, the full database encrypted on a release, and a password-protected GitHub Pages website that replaces the workbook. Price alerts and positions moved to "Later" (phase 6), which needs the user's OK before it starts.
 - **Accounts and this laptop's setup are in `LOCAL.md`,** which git ignores and is never pushed. Read it before any git or GitHub step. The repository will be public, so never put account names, email addresses or machine details into tracked files.
-- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Steps 2 (the collector job), 3 (the website on GitHub Pages), 4 (capital and the Quick Forge switch on the page) and 5 (Refresh prices) are built: see PLAN.md and README "On GitHub". Still to do from the plan: retire `update.bat` and the LibreOffice checks once the user is happy with the site.
+- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Steps 2 (the collector job), 3 (the website on GitHub Pages), 4 (capital and the Quick Forge switch on the page) and 5 (Refresh prices) are built: see PLAN.md and README "On GitHub". `update.bat` and the LibreOffice checks are retired. Nothing agreed is left. Phase 6 ("Later": price alerts, positions) has no plan yet: plan it with the user before building anything.
   - **The user chose to keep "Remember on this computer" ticked by default** (2026-12-22), after hearing that it lets anyone using that browser open the site.
   - **The website has not been seen in a real browser yet;** there is none on this laptop. The page code is tested in Node with a fake browser. Ask the user what looks wrong on their first visit, and whether Refresh prices works: the fake browser can't enforce cross-site rules or the page's security policy.
   - **The job is now the only writer of the database.** The local `skyblock.sqlite3` was the seed and is no longer updated. Never upload a local copy over the job's.
@@ -66,7 +62,7 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 - `lists.py` writes the strategy lists (Flip, Make, and the top rows on Today). Each list is a `ListSpec` with seven fixed columns, followed by grouped detail columns.
 - `workbook.py` writes everything else from a `Report`: Today, Item, Settings, Market, History, Recipes and About. `read_inputs()` reads the user's Settings, watched items and Item inputs back.
 - `update.py` handles locks, read-back, fetching, strategy runs, building, saving with a backup, and opening the file. `saved_settings()` lets `check` use the workbook's Settings.
-- `cli`: the `update`, `check`, `collect` and `status` commands. `update.bat` is the Windows launcher, kept with CRLF line endings by `.gitattributes`.
+- `cli`: the `update`, `check`, `collect`, `status`, `vault`, `heartbeat` and `site` commands.
 - `website`: the site export, its encryption and the `site` command. `skyblock/web/` holds the pages, published as they are.
   - `web/lists.js` cuts the lists for capital and Today; Python checks it against `lists.today_selection`.
   - `web/live.js` is Refresh prices: a port of the Bazaar parsing, the price parts of `profile`, the Market price columns and `strategies/flip`. Change the flip or price rules in both languages. `LiveRefreshTest` compares them on the shared cases in `tests/fixtures/live_cases.json`.

@@ -1,10 +1,17 @@
 # SkyBlock Bazaar assistant
 
-A local tool for deciding what to trade on the Hypixel SkyBlock Bazaar. It fetches prices and recipes, keeps price history in `skyblock.sqlite3`, and builds one workbook to read before playing. It only gives advice and never acts in the game. The design and build order are in [PLAN.md](PLAN.md).
+A tool for deciding what to trade on the Hypixel SkyBlock Bazaar. A job on GitHub collects prices and recipes four times a day, keeps the price history, and publishes a password-protected website to read before playing (see [On GitHub](#on-github)). The same figures download as a workbook. It only gives advice and never acts in the game. The design and build order are in [PLAN.md](PLAN.md).
+
+## Daily use
+
+1. **Before playing:** open the website and read Today. A banner warns when the prices are more than 8 hours old.
+2. **Before placing an order:** click **Refresh prices**, then look the item up on the Item page with your quantity.
+
+Nothing needs to run on your own computer. Setup and Running locally below are only for development.
 
 ## Setup
 
-Everything installs into a virtual environment inside the project folder. Nothing goes into the global Python. The only third-party package is `openpyxl`, for writing the workbook.
+Only needed to run the commands locally. Everything installs into a virtual environment inside the project folder. Nothing goes into the global Python. The third-party packages are `openpyxl`, for writing the workbook, and `cryptography`, for the encrypted database and website.
 
 On Windows:
 
@@ -20,16 +27,15 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e .
 ```
 
-Git ignores the environment, the databases and `outputs/`. To move the saved history to another computer, copy `skyblock.sqlite3` into the new checkout.
+Git ignores the environment, the databases and `outputs/`. The job on GitHub holds the real database. To work with a copy, see "To work with the database locally" under [On GitHub](#on-github).
 
-## Daily use
+## Running locally
 
-1. **Before playing:** double-click `update.bat`. It fetches prices, rebuilds `outputs\Skyblock.xlsx` and opens it. The previous workbook is kept as `Skyblock (previous).xlsx`. If anything failed, the window stays open so you can read why. To create a desktop shortcut, right-click `update.bat`, choose *Show more options*, then *Create shortcut*, and move the shortcut to the desktop.
-2. **Before placing an order:** check one item against live prices, for example `.venv\Scripts\skyblock.exe check perfect ruby -q 7`.
+`.venv/bin/skyblock update` (`.venv\Scripts\skyblock.exe update` on Windows) fetches prices into the local database, rebuilds `outputs/Skyblock.xlsx` and opens it. The previous workbook is kept as `Skyblock (previous).xlsx`. `update` reads your Settings from the saved workbook before rebuilding it. If the workbook is open in LibreOffice, `update` stops and asks you to save and close it. Unsaved edits can't be read. The local database doesn't get the job's runs, so its history falls behind the website's.
 
-`update` reads your Settings from the saved workbook before rebuilding it. If the workbook is open in LibreOffice, `update` stops and asks you to save and close it. Unsaved edits can't be read.
+`check` gives the full picture for one item at live prices, for example `.venv/bin/skyblock check perfect ruby -q 7`.
 
-From a terminal, the same command is `.venv\Scripts\skyblock.exe update` (`.venv/bin/skyblock update` on macOS). Options:
+`update` options:
 - `--offline` rebuilds from stored data without any network requests.
 - `--no-open` doesn't open the workbook afterwards.
 - `--force` refetches items, recipes and history even if they are fresh.
@@ -37,7 +43,7 @@ From a terminal, the same command is `.venv\Scripts\skyblock.exe update` (`.venv
 
 ## The workbook
 
-The workbook is built for LibreOffice Calc. It also opens in Google Sheets and Excel. Every figure is calculated in Python and written as a value. The only formulas are lookups on the Item tab.
+The workbook is the website's **Workbook** download; a local `update` builds the same file. It is built for LibreOffice Calc and also opens in Google Sheets and Excel. Every figure is calculated in Python and written as a value. The only formulas are lookups on the Item tab.
 
 | Tab | What it shows |
 |---|---|
@@ -61,6 +67,7 @@ The workbook is built for LibreOffice Calc. It also opens in Google Sheets and E
 - Crystals count as free. Book combining stops at level V. It leaves out enchantments that level up through use, and levels whose anvil cost jumps from the level below, which usually means they only drop. The anvil's experience cost isn't counted.
 
 **Settings:**
+- The website and its workbook download use `settings.toml` in the repository. Edits on the Settings tab only take effect for a local `update`.
 - `update` keeps the Settings tab exactly as you left it.
 - A value that doesn't make sense, such as text where a number belongs, stays as you typed it. The default is used until you fix it, and Today says so.
 - **Watched items** get about 35 days of 5-minute history from Skytrack. Competition and risk figures need that history. Each item adds about a second to `update`. The list starts with Flawless and Perfect Jade, Sapphire, Amber, Amethyst, Topaz and Ruby.
@@ -105,7 +112,7 @@ Each fetch handles every source separately, so one failure doesn't stop the rest
 
 Live prices from `check` aren't stored, but the item's Skytrack history is fetched once its stored copy is 20 hours old.
 
-`update` exits with an error when the Bazaar, mayor, items or recipes couldn't be fetched, and still builds the workbook from stored data. Skytrack problems only show on Today, because an item Skytrack doesn't track would otherwise stop the launcher every day. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
+`update` exits with an error when the Bazaar, mayor, items or recipes couldn't be fetched, and still builds the workbook from stored data. Skytrack problems only show on Today, because an item Skytrack doesn't track would otherwise make every update fail. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
 
 ## On GitHub
 

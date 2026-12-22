@@ -69,7 +69,7 @@ Every row in every list uses the same core columns: action, net profit, capital,
 
 ## 5. Interface
 
-**Two actions:**
+**Two actions:** (the interface up to phase 4. From phase 5 the website replaces both for daily use, and they remain for development.)
 
 - `update`: reads your Settings from the workbook, fetches data, stores it, rebuilds the workbook and opens it. On the home PC this is a desktop shortcut that you use instead of opening the file directly. Opening the spreadsheet itself can't trigger a refresh without macros, and macros don't run in Google Sheets.
 - `check ITEM [quantity]`: live quote in the terminal. Shows the current price compared with the 3-day and 7-day baselines, the depth available for that quantity, the contest picture, and a suggested maximum bid and minimum ask.
@@ -266,7 +266,7 @@ Each phase ends with something usable.
      - `bazaar.py`, `session_plan.py` and their two test files are removed. The `skyblock` package never imported them.
      - `bazaar.sqlite3` is kept, outside git, as `outputs/v1/bazaar.sqlite3`.
      - Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as Hypixel history, giving most items a quote from three days earlier. Its 2026-12-17 snapshot was not copied, because version 2 already had that day.
-5. **Collection on GitHub and a private website.** *Agreed 2026-12-22. Steps 1 to 5 done.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
+5. **Collection on GitHub and a private website.** *Agreed and done 2026-12-22.* Nothing runs on the user's own machines any more. GitHub collects four times a day, keeps the full database, and publishes a password-protected website that replaces the workbook for daily use.
 
    **Account and repository**
    - A public repository, `skyblock-bazaar`, on the user's private GitHub account. Account names and this laptop's git setup are kept in the git-ignored `LOCAL.md`, never in tracked files.
@@ -377,6 +377,8 @@ Each phase ends with something usable.
    - Like the rest of the site, the fetch hasn't run in a real browser yet. The fake browser can't enforce cross-site rules or the security policy. Hypixel's cross-site header was checked on 2026-12-22.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
+
+   *Done 2026-12-22:* `update.bat` is removed, and so is `.gitattributes`, which only kept the launcher's Windows line endings. The README's daily use is now the website, with the commands under "Running locally". The details never checked in LibreOffice are no longer an open task: the Item chart's gaps for days without data, number formats, the collapsed detail-column groups and the green fill. If the workbook download looks wrong in LibreOffice, it gets fixed then.
 
 6. **Later:**
    - Price alerts for watched items.

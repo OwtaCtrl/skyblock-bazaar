@@ -1,2 +1,0 @@
-# The Windows launcher needs Windows line endings
-*.bat text eol=crlf
