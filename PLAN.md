@@ -338,6 +338,8 @@ Each phase ends with something usable.
    - New commands: `collect --settings`, `vault pack|unpack` and `heartbeat`. The NEU commit check sends the job's token when one is set.
    - The `database` release was seeded from the local database: 7.2 MB packed, 29.6 MB unpacked after compaction, identical table by table after a round trip.
    - New dependency: `cryptography`, which step 3 also needs for the site's encryption.
+   - Checked with three runs started by hand. All succeeded, and each took about a minute. The fourth copy triggered removal of the oldest. A backdated heartbeat line made the bot commit, and a queued run started from the same backdated commit added no second commit. The log shows step results and counts, never prices or secrets.
+   - The packed file grows by about 0.8 MB per run, almost all of it order books. It levels off once those reach 14 days, at about 45 MB plus slow growth.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 
