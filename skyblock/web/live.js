@@ -299,7 +299,7 @@ function activeRow(p, settings) {
   return {
     action: `Flip ${p.name}`, product_id: p.product_id,
     rank: flip.profit * slower, profit: flip.profit, capital: flip.buy_price * slower,
-    hours: roundTrip, flow: slower, contest: s.ask_orders_1pct + s.bid_orders_1pct,
+    hours: roundTrip, flow: slower, deviation: p.deviation,
     risk: flip.break_even_drop, warnings: warnings(p), flagged: p.flags.length > 0,
     highlight: p.highlights.length > 0,
     reason: `Buy order at ${coins(flip.buy_price)}, sell offer at ${coins(flip.sell_price)}. Up ` +
@@ -308,7 +308,7 @@ function activeRow(p, settings) {
       "Buy order": flip.buy_price, "Sell offer": flip.sell_price, "Return": flip.return_rate,
       "Instant buys/h": p.instant_buys_per_hour, "Instant sells/h": p.instant_sells_per_hour,
       "Offers within 1%": s.ask_orders_1pct, "Orders within 1%": s.bid_orders_1pct,
-      "Offer changes/h": p.ask_changes, "Order changes/h": p.bid_changes, "vs 7-day": p.deviation,
+      "Offer changes/h": p.ask_changes, "Order changes/h": p.bid_changes,
     },
   };
 }
@@ -331,7 +331,7 @@ function patientRow(p, settings) {
   return {
     action: `Bid up to ${coins(maxBid)} for ${p.name}`, product_id: p.product_id,
     rank: profit, profit, capital: buyPrice, hours, flow: Math.min(buys, sells),
-    contest: s.ask_orders_1pct + s.bid_orders_1pct, risk: 1 - buyPrice / netExit,
+    deviation: p.deviation, risk: 1 - buyPrice / netExit,
     warnings: notes, flagged: p.flags.length > 0, highlight: p.highlights.length > 0,
     reason: `Buy order at ${coins(buyPrice)} now; sell around ${coins(exitPrice)}, the lowest ` +
             `recent offer level. Best case ${duration(hours)} to buy and sell one unit.`,
@@ -340,6 +340,7 @@ function patientRow(p, settings) {
       "Offer now": p.ask, "3-day offer": p.ask3, "7-day offer": p.ask7, "Days of history": p.days7,
       "Units under the sell-offer limit": floorDivide(settings.sell_offer_cap_coins, exitPrice),
       "Instant buys/h": buys, "Instant sells/h": sells,
+      "Offers within 1%": s.ask_orders_1pct, "Orders within 1%": s.bid_orders_1pct,
     },
   };
 }
@@ -349,12 +350,12 @@ const LISTS = {
   active: {
     build: activeRow,
     values: (r) => [r.rank, r.profit, r.capital, r.hours === null ? null : r.hours * 60, r.flow,
-                    r.contest, r.risk],
+                    r.deviation, r.risk],
     needs: (r) => [r.details["Buy order"], r.capital],
   },
   patient: {
     build: patientRow,
-    values: (r) => [r.rank, r.details["Highest bid"], r.capital, r.hours, r.flow, r.contest, r.risk],
+    values: (r) => [r.rank, r.details["Highest bid"], r.capital, r.hours, r.flow, r.deviation, r.risk],
     needs: (r) => [r.capital, null],
   },
 };

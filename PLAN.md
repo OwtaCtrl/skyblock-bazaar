@@ -65,7 +65,7 @@ Version 1 estimated how long a trade would take by assuming you capture a share 
 
 There is no single score across all of these. Without trade data, a combined "coins per hands-on hour" would look precise but rest on a guess. The **Today** tab shows the top few from each list instead.
 
-Every row in every list uses the same core columns: action, net profit, capital, best-case time, flow, contest, risk, flags. That keeps them comparable by eye.
+Every row in every list uses the same core columns: action, net profit, capital, best-case time, flow, vs 7-day, risk, flags. (Contest was a core column until 2026-12-22, when the user moved it to the details.) That keeps them comparable by eye.
 
 ## 5. Interface
 
@@ -381,6 +381,7 @@ Each phase ends with something usable.
    - **Buy now:** crafting and book-combining rows also show what the inputs cost taken at once from the lowest sell offers up, and the profit then. These are detail columns, from `book.fill`. They're n/a when the visible offers hold too few. On the latest local snapshot, Ultimate Bobbin Time V from four level III books cost 300.00m bought now against 270.49m with buy orders, and 199 of 472 rows would lose money bought now.
    - **Item page:** after Refresh prices, a "Cost to buy now" line walks the live sell offers for the quantity. `web/live.js` has a port of `book.fill`, checked against Python on the shared cases. The workbook's Item tab points to it, because it has no order books.
    - Bobbin Time is only on the Bazaar at levels III to V (Ultimate Bobbin Time), so 16 level I books can't be priced there.
+   - **vs 7-day replaces competition** as the sixth column of every list, on the site and in the workbook. It is the item's midpoint against its 7-day level (the output's for Forge and crafts), the figure the Market page and the spike rule use. It guards against overcommitting to something that is peaking. Competition moved to the end of the details, and Forge and craft details gained the output's 7-day offer. The user chose not to mark 7-day levels that rest on few days: they improve as runs add data.
 
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 

@@ -6,7 +6,7 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
 
 - Phases 0 to 5 are committed on `main`.
 - **Version 1 is retired** (2026-12-17, the user chose this before phase 5). `bazaar.py`, `session_plan.py` and `tests/test_v1_*.py` are removed, and `pyproject.toml` no longer lists them. `bazaar.sqlite3` is archived, outside git, at `outputs/v1/bazaar.sqlite3`. Its 2026-12-14 snapshot (1,915 products with a price) was copied into `price_samples` as `hypixel` history. PLAN.md (phase 4) and README.md record this. Check `git log` to see whether the retirement is committed yet.
-- 186 offline tests pass, including the website's JavaScript tests (run through `tests/test_website.py`, which needs Node.js; it skips them without it). The phase 4 bug-injection script holds 27 planted bugs, and each phase 5 step had its own planted-bug run; all were caught.
+- 189 offline tests pass, including the website's JavaScript tests (run through `tests/test_website.py`, which needs Node.js; it skips them without it). The phase 4 bug-injection script holds 27 planted bugs, and each phase 5 step had its own planted-bug run; all were caught.
 - `outputs/Skyblock.xlsx` is a local development build and is no longer kept current. The workbook the user gets is the website's download.
 
 ## Still open

@@ -209,7 +209,7 @@ def evaluate(recipe, profiles, crafts, settings, mayor_reduction, names):
         capital=cost,
         hours=material_hours,
         flow=sells_per_hour,
-        contest=output.book.summary["ask_orders_1pct"],
+        deviation=output.deviation,
         risk=profit / value if value > 0 else None,
         warnings=warnings,
         flagged=flagged,
@@ -218,6 +218,7 @@ def evaluate(recipe, profiles, crafts, settings, mayor_reduction, names):
         details={
             "Forge hours": hours,
             "Sell price": sell or output.bid,
+            "7-day offer": output.baseline7.ask,
             "Input cost": cost,
             "Sell time for a batch (h)": settings.forge_slots * recipe.output_count / sells_per_hour
             if sells_per_hour else None,
@@ -226,6 +227,7 @@ def evaluate(recipe, profiles, crafts, settings, mayor_reduction, names):
             "Handling minutes for a batch": sum(u.minutes for u in chosen),
             "Requirement": recipe.requirement,
             "Inputs": _inputs_text(recipe, names),
+            "Rival offers": output.book.summary["ask_orders_1pct"],
         })
     return row, all_uses
 

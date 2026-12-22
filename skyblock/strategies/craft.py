@@ -66,15 +66,16 @@ def _row(action, product_id, output, output_count, inputs, profiles, settings, r
         capital=cost,
         hours=slowest + output_count / output.instant_buys_per_hour,
         flow=crafts_per_hour,
-        contest=output.book.summary["ask_orders_1pct"],
+        deviation=output.deviation,
         risk=profit / value,
         warnings=warnings(output),
         flagged=bool(output.flags),
         highlight=bool(output.highlights),
         reason=reason + f" Sells for {coins(value)} after tax.",
-        details={"Return": profit / cost, "Sell offer": sell, "Input cost": cost,
-                 "Inputs bought now": now,
-                 "Profit if bought now": None if now is None else value - now, **extra})
+        details={"Return": profit / cost, "Sell offer": sell, "7-day offer": output.baseline7.ask,
+                 "Input cost": cost, "Inputs bought now": now,
+                 "Profit if bought now": None if now is None else value - now, **extra,
+                 "Rival offers": output.book.summary["ask_orders_1pct"]})
 
 
 def recipes(all_recipes, profiles, settings):

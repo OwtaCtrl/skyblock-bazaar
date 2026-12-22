@@ -2,7 +2,7 @@
 
 Every list has the same shape: Action, seven numeric columns in a fixed order
 (the strategy's ranking measure, profit, capital, best-case time, flow,
-competition, break-even drop), Warnings and Reason. Strategy-specific detail
+today's price against its 7-day level, break-even drop), Warnings and Reason. Strategy-specific detail
 columns follow, grouped and collapsed. Today shows the first few rows of each
 list with the same columns.
 
@@ -49,6 +49,11 @@ def _detail(name):
 
 SHARED_RISK = ("Break-even drop", lambda r: r.risk, PERCENT,
                "How far the sale price can fall before the action stops making money.")
+SHARED_TREND = ("vs 7-day", lambda r: r.deviation, PERCENT,
+                "Today's midpoint against its 7-day level. High means the price may be peaking.")
+SHARED_TREND_MADE = ("vs 7-day", lambda r: r.deviation, PERCENT,
+                     "The output's midpoint today against its 7-day level. High means it may be "
+                     "peaking, and a return to normal cuts the profit.")
 
 FORGE = ListSpec(
     "forge", "Forge",
@@ -63,8 +68,7 @@ FORGE = ListSpec(
       "Best case to fill the buy orders for one batch (one job per Forge slot), holding #1."),
      ("Output bought/h", lambda r: r.flow, RATE,
       "Units of the output bought instantly per hour. Your sell offers fill from these."),
-     ("Rival offers", lambda r: r.contest, UNITS,
-      "Sell offers for the output within 1% of the lowest."),
+     SHARED_TREND_MADE,
      SHARED_RISK),
     lead=("Forge time", lambda r: duration(r.details.get("Forge hours")),
           "Time in the Forge per job, with Quick Forge as set and the current mayor."))
@@ -82,8 +86,7 @@ CRAFT = ListSpec(
       "Best case to fill the inputs' buy orders and sell one craft, holding #1."),
      ("Crafts bought/h", lambda r: r.flow, RATE,
       "Crafts' worth of the output bought instantly per hour."),
-     ("Rival offers", lambda r: r.contest, UNITS,
-      "Sell offers for the output within 1% of the lowest."),
+     SHARED_TREND_MADE,
      SHARED_RISK))
 
 ACTIVE = ListSpec(
@@ -100,8 +103,7 @@ ACTIVE = ListSpec(
       "Best case in minutes to buy and then sell one unit, holding #1."),
      ("Units/h, slower side", lambda r: r.flow, RATE,
       "Instant trades per hour on the side that fills more slowly."),
-     ("Rivals within 1%", lambda r: r.contest, UNITS,
-      "Buy orders plus sell offers within 1% of the top prices."),
+     SHARED_TREND,
      SHARED_RISK))
 
 PATIENT = ListSpec(
@@ -117,8 +119,7 @@ PATIENT = ListSpec(
       "Best case to buy and then sell one unit, holding #1."),
      ("Units/h, slower side", lambda r: r.flow, DECIMAL,
       "Instant trades per hour on the side that fills more slowly."),
-     ("Rivals within 1%", lambda r: r.contest, UNITS,
-      "Buy orders plus sell offers within 1% of the top prices."),
+     SHARED_TREND,
      SHARED_RISK))
 
 SPECS = {spec.key: spec for spec in (ACTIVE, PATIENT, FORGE, CRAFT)}

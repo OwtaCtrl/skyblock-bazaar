@@ -157,6 +157,25 @@ class ExportTest(unittest.TestCase):
             self.assertIsNone(self.data["lists"][key]["lead"])
             self.assertTrue(all(row["lead"] is None for row in self.data["lists"][key]["rows"]))
 
+    def test_lists_show_vs_7_day_and_keep_competition_in_the_details(self):
+        deviation = {p.product_id: p.deviation for p in self.report.profiles}
+        competition = {"active": ["Offers within 1%", "Orders within 1%"],
+                       "patient": ["Offers within 1%", "Orders within 1%"],
+                       "forge": ["Rival offers"], "craft": ["Rival offers"]}
+        for key, names in competition.items():
+            exported = self.data["lists"][key]
+            self.assertEqual(exported["columns"][5]["header"], "vs 7-day", key)
+            self.assertEqual(exported["columns"][5]["format"], "pct", key)
+            details = [column["header"] for column in exported["detail_columns"]]
+            self.assertNotIn("vs 7-day", details, key)
+            for name in names:
+                self.assertIn(name, details, key)
+            if key in ("forge", "craft"):
+                self.assertEqual(details[-1], "Rival offers", key)
+                self.assertIn("7-day offer", details, key)
+            for row in exported["rows"]:
+                self.assertEqual(row["values"][5], deviation[row["product_id"]], row["action"])
+
     def test_a_detail_column_takes_its_format_from_its_first_value(self):
         rows = [Row("a", "A", 2, 1, 1, 1, 1, 1, 0.1, details={"Inputs bought now": None}),
                 Row("b", "B", 1, 1, 1, 1, 1, 1, 0.1, details={"Inputs bought now": 1820.0})]
@@ -401,6 +420,8 @@ class LiveRefreshTest(unittest.TestCase):
         exit_at = [column["header"] for column in exit_at].index("Conservative exit")
         self.assertEqual(patient["ENDSTONE_IDOL"]["details"][exit_at], 20800000.0)
         self.assertTrue(patient["DIVAN_POWDER_COATING"]["flagged"])
+        self.assertLess(patient["DIVAN_POWDER_COATING"]["values"][5], -0.1)   # "vs 7-day": a dip
+        self.assertTrue(any(row["values"][5] is not None for row in active.values()))
         # Ten minutes of instant buys use up exactly the first level, and the next level is
         # only one tick away, which isn't a thin top.
         headers = [column["header"] for column in self.data["market"]["columns"]]

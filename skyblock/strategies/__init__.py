@@ -1,8 +1,9 @@
 """Strategies turn per-item profiles into ranked rows with the same core columns.
 
 Every row says what to do, what it earns, what it ties up, how long it takes at
-best, how much the market trades, how contested it is, and how far the price
-can fall before it loses money. Each strategy ranks by its own measure:
+best, how much the market trades, how today's price compares with its 7-day
+level, and how far the price can fall before it loses money. How contested a
+row is goes among its details. Each strategy ranks by its own measure:
 
 - forge: coins per Forge-slot hour
 - craft and active flip: hourly profit capacity, the profit a #1 holder could
@@ -26,7 +27,7 @@ class Row:
     capital: float | None       # coins tied up per action
     hours: float | None         # best-case time per action
     flow: float | None          # units per hour on the side that limits the action
-    contest: int | None         # rival orders within 1% on the side you compete on
+    deviation: float | None     # today's midpoint against its 7-day level (the output's, if made)
     risk: float | None          # fall in the sale price that erases the profit
     warnings: list = field(default_factory=list)
     flagged: bool = False       # the price itself is in doubt (spike, thin top, empty side...)

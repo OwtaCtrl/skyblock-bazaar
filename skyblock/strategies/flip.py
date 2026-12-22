@@ -3,7 +3,7 @@
 Active flips repeat within a session. They are ranked by hourly profit
 capacity: profit per unit times the units per hour on the slower side. That is
 what someone holding #1 on both sides could make per hour with no
-competition. The contest columns show how far reality may fall short.
+competition. The competition details show how far reality may fall short.
 
 Patient flips are single units of valuable items, held for days. They are
 ranked by profit per unit at a conservative exit: the lowest of today's offer
@@ -35,7 +35,7 @@ def active(profiles, settings, limit=None):
             capital=flip.buy_price * slower,
             hours=round_trip,
             flow=slower,
-            contest=summary["ask_orders_1pct"] + summary["bid_orders_1pct"],
+            deviation=p.deviation,
             risk=flip.break_even_drop,
             warnings=warnings(p),
             flagged=bool(p.flags),
@@ -53,7 +53,6 @@ def active(profiles, settings, limit=None):
                 "Orders within 1%": summary["bid_orders_1pct"],
                 "Offer changes/h": p.ask_changes_per_hour,
                 "Order changes/h": p.bid_changes_per_hour,
-                "vs 7-day": p.deviation,
             }))
     return ranked(rows, limit)
 
@@ -94,7 +93,7 @@ def patient(profiles, settings, limit=None):
             capital=buy_price,
             hours=hours,
             flow=min(buys, sells),
-            contest=summary["ask_orders_1pct"] + summary["bid_orders_1pct"],
+            deviation=p.deviation,
             risk=1 - buy_price / net_exit,
             warnings=notes,
             flagged=bool(p.flags),
@@ -113,5 +112,7 @@ def patient(profiles, settings, limit=None):
                 "Units under the sell-offer limit": listable,
                 "Instant buys/h": buys,
                 "Instant sells/h": sells,
+                "Offers within 1%": summary["ask_orders_1pct"],
+                "Orders within 1%": summary["bid_orders_1pct"],
             }))
     return ranked(rows, limit)

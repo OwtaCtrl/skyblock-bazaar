@@ -71,6 +71,16 @@ class ForgeTest(unittest.TestCase):
     def run_forge(self, recipes, settings=Settings(), mayor=0.25):
         return forge.run(recipes, self.market.profiles, settings, mayor, {})
 
+    def test_rows_compare_the_output_with_its_7_day_level(self):
+        self.gems()
+        perfect = self.market.add("PERFECT_TEST_GEM", 10_000_000, 9_000_000, buys=2,
+                                  history=[8_000_000] * 3 + [7_000_000] * 4)
+        rows, _, _ = self.run_forge(gem_recipes())
+        self.assertAlmostEqual(rows[0].deviation, 9_500_000 / perfect.baseline7.mid - 1)
+        self.assertGreater(rows[0].deviation, 0.15)
+        self.assertEqual(rows[0].details["7-day offer"], perfect.baseline7.ask)
+        self.assertNotEqual(perfect.baseline7.ask, perfect.baseline3.ask)
+
     def test_perfect_gem_uses_the_cheapest_tier_that_fits_the_order_slots(self):
         self.gems()
         rows, unpriced, uses = self.run_forge(gem_recipes())
@@ -160,7 +170,9 @@ class FlipTest(unittest.TestCase):
         self.assertAlmostEqual(fast.rank, profit * 500)
         self.assertAlmostEqual(fast.capital, outbid(100.0) * 500)
         self.assertAlmostEqual(fast.hours, 1 / 500 + 1 / 1000)
-        self.assertEqual((fast.flow, fast.contest), (500, 7))
+        self.assertEqual(fast.flow, 500)
+        self.assertEqual((fast.details["Offers within 1%"], fast.details["Orders within 1%"]), (3, 4))
+        self.assertIsNone(fast.deviation)   # no history yet
         self.assertIn("No price history yet", fast.warnings[0])
         self.assertFalse(fast.flagged)
         longer = flip.active(m.profiles, Settings(active_max_hours=5))
@@ -226,6 +238,17 @@ class CraftTest(unittest.TestCase):
         self.assertAlmostEqual(row.rank, profit * 15)
         self.assertAlmostEqual(row.hours, 160 / 10_000 + 2 / 30)
 
+    def test_craft_rows_compare_the_output_with_its_7_day_level(self):
+        m = self.market
+        block = m.add("BLOCK", 2000.0, 1900.0, buys=30, history=[2400.0] * 3 + [2600.0] * 4)
+        m.add("RAW", 11.0, 10.0, sells=10_000)
+        rows, _ = craft.run([Recipe(1, "BLOCK", "crafting", 2, None, None, {"RAW": 160})],
+                            m.profiles, Settings(), {})
+        self.assertAlmostEqual(rows[0].deviation, block.deviation)
+        self.assertLess(rows[0].deviation, -0.2)
+        self.assertEqual(rows[0].details["7-day offer"], block.baseline7.ask)
+        self.assertNotEqual(block.baseline7.ask, block.baseline3.ask)
+
     def test_book_combining_from_the_cheapest_level(self):
         m = self.market
         m.add("ENCHANTMENT_ULTIMATE_TEST_1", 110_000.0, 100_000.0, sells=50)
@@ -259,8 +282,9 @@ class CraftTest(unittest.TestCase):
         book = next(row for row in rows if row.action.startswith("Combine 16"))
         self.assertIsNone(book.details["Inputs bought now"])
         self.assertIsNone(book.details["Profit if bought now"])
-        self.assertEqual(list(block.details)[:5], ["Return", "Sell offer", "Input cost",
+        self.assertEqual(list(block.details)[:6], ["Return", "Sell offer", "7-day offer", "Input cost",
                                                    "Inputs bought now", "Profit if bought now"])
+        self.assertEqual(list(block.details)[-1], "Rival offers")
 
     def test_levels_that_probably_only_drop_are_left_out(self):
         m = self.market

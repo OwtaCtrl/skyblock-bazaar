@@ -58,11 +58,11 @@ The workbook is the website's **Workbook** download; a local `update` builds the
 | **About** | What every column on the data tabs means |
 
 **The lists on Flip, Make and Today:**
-- Every list has the same columns: action, the strategy's ranking measure, profit, capital, best-case time, flow, competition, break-even drop, warnings and a one-line reason. Detail columns follow, grouped and collapsed: click **+** above the column letters to show them.
+- Every list has the same columns: action, the strategy's ranking measure, profit, capital, best-case time, flow, **vs 7-day** (today's price against its 7-day level; for Forge and crafts, the output's), break-even drop, warnings and a one-line reason. A high vs 7-day means the price may be peaking. Detail columns follow, grouped and collapsed: click **+** above the column letters to show them.
 - Prices assume buy orders and sell offers at #1, after tax. Every time is a best case for someone holding #1.
 - Crafting and book-combining rows also show **Inputs bought now** and **Profit if bought now**: the inputs taken at once from the lowest sell offers up, for example all 16 level I books. These read n/a when the visible sell offers hold too few.
 - On the website, the Forge list's second column is **Forge time**, with Quick Forge as set and the current mayor. In the workbook it is the "Forge hours" detail column.
-- There is no assumed share of the market. The flow and competition columns show how much there is to share.
+- There is no assumed share of the market. The flow column shows how much there is to share. Competition (rival orders within 1% of the top) is at the end of the detail columns.
 - Today shows the top rows whose prices aren't in doubt. A spike, a thin top or an empty side keeps a row on the Flip or Make tab only, and Today says how many.
 - **Green rows** have an unusually wide spread in a busy market (above 50% by default). Such gaps come from sudden moves or impatient traders and can be worth acting on. They stay on Today, shaded, because they may close quickly.
 - Until daily runs have built a week of history, most rows warn that a spike can't be ruled out. Watched items have history from the start.
