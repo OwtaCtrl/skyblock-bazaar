@@ -12,3 +12,5 @@ __pycache__/
 outputs/
 # Machine- and account-specific notes stay on this laptop
 LOCAL.md
+# Packed (encrypted) databases
+*.sqlite3.enc

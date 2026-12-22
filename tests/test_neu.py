@@ -1,5 +1,7 @@
 import json
+import os
 import unittest
+from unittest import mock
 
 from skyblock import neu
 from support import FAKE_SHA, neu_zip
@@ -71,6 +73,16 @@ class LatestCommitTest(unittest.TestCase):
                          FAKE_SHA)
         with self.assertRaises(ValueError):
             neu.latest_commit(lambda url, headers: b'{"message": "API rate limit exceeded"}')
+
+    def test_the_job_token_is_sent_when_there_is_one(self):
+        self.assertEqual(neu.commit_headers({}), neu.COMMIT_HEADERS)
+        headers = neu.commit_headers({"GITHUB_TOKEN": "abc"})
+        self.assertEqual(headers["Authorization"], "Bearer abc")
+        self.assertEqual(headers["Accept"], neu.COMMIT_HEADERS["Accept"])
+        sent = []
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "abc"}):
+            neu.latest_commit(lambda url, headers: sent.append(headers) or f"{FAKE_SHA}\n".encode())
+        self.assertEqual(sent[0]["Authorization"], "Bearer abc")
 
 
 if __name__ == "__main__":

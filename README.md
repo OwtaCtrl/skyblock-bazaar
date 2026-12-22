@@ -78,8 +78,10 @@ Times on Today are your computer's local time. History days are UTC days.
 |---|---|
 | `skyblock update` | Fetch, rebuild the workbook and open it |
 | `skyblock check ITEM [-q N] [--offline]` | The full picture for one item at live prices, using the workbook's Settings |
-| `skyblock collect [--skytrack IDS] [--force]` | Fetch and store data without building the workbook |
+| `skyblock collect [--skytrack IDS] [--settings FILE] [--force]` | Fetch and store data without building the workbook. `--settings` also fetches history for the file's watched items |
 | `skyblock status` | What the database holds |
+| `skyblock vault pack FILE` / `vault unpack FILE` | Encrypt the database into FILE, or decrypt FILE into the database, with the key in `DB_KEY` |
+| `skyblock heartbeat [README.md]` | Update the README's weekly heartbeat line |
 
 Put the global `--db PATH` before the command to use another database.
 
@@ -104,6 +106,22 @@ Live prices from `check` aren't stored, but the item's Skytrack history is fetch
 
 `update` exits with an error when the Bazaar, mayor, items or recipes couldn't be fetched, and still builds the workbook from stored data. Skytrack problems only show on Today, because an item Skytrack doesn't track would otherwise stop the launcher every day. `collect` exits with an error only when it couldn't get fresh Bazaar prices. The schema and its conventions are documented in `skyblock/store.py`. In this project, *ask* is the lowest sell offer and *bid* is the highest buy order.
 
+## On GitHub
+
+A scheduled job (`.github/workflows/collect.yml`) collects prices four times a day: at 02:17, 08:17, 14:17 and 20:17 UTC. Each run:
+
+1. Installs the package and runs the tests. A failing test stops the run before the database is touched.
+2. Downloads the newest database from the `database` release and decrypts it.
+3. Runs `skyblock collect --settings settings.toml`: Bazaar, mayor, items and recipes as usual, plus Skytrack history for the watched items once a day.
+4. Encrypts the database again, uploads it as a new file and then removes all but the newest three.
+5. Once a week, updates the heartbeat line at the end of this README and commits it, because GitHub switches off scheduled jobs in a public repository after 60 days without activity.
+
+A run that fails saves nothing, and GitHub emails the repository owner. To start a run by hand, open the **Actions** tab, choose **Collect prices** and click **Run workflow**.
+
+- **`settings.toml`** holds the watched items and any setting that differs from the defaults, using the workbook's keys.
+- **The database files** on the release are compressed and encrypted with AES-256-GCM using the `DB_KEY` secret. Without the key they can't be read. Full order books are kept for 14 days, and everything else for good.
+- **To work with the database locally,** download the newest file from the release, then run `DB_KEY=<the key> .venv/bin/skyblock --db copy.sqlite3 vault unpack skyblock-<time>.sqlite3.enc`. Don't upload a local database over the job's copy unless the job is switched off, or the two histories fork.
+
 ## Tests
 
 ```sh
@@ -115,3 +133,5 @@ The tests run offline against saved API responses in `tests/fixtures`, using a f
 ## Version 1
 
 Version 1 (`bazaar.py` and `session_plan.py`) was retired on 2026-12-17. Its code is in git history up to commit `9580e38`. Its database is kept, outside git, as `outputs/v1/bazaar.sqlite3`. Its one snapshot from 2026-12-14 was copied into `skyblock.sqlite3` as Hypixel price history. Its hand-built workbooks in `outputs/first-market-workbook` are kept only as a layout reference.
+
+Collector heartbeat (updated weekly by the scheduled job): 2026-12-22

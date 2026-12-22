@@ -14,6 +14,7 @@ Hypixel's IDs, so they join directly with Bazaar data.
 
 import io
 import json
+import os
 import re
 import zipfile
 
@@ -28,8 +29,15 @@ SHA = re.compile(r"^[0-9a-f]{40}$")
 DAMAGE_VALUE = re.compile(r"-(\d+)$")
 
 
+def commit_headers(environ=os.environ):
+    """Headers for the commit lookup. In a GitHub job, the job's token avoids the low
+    limit GitHub puts on unauthenticated requests from its shared machines."""
+    token = environ.get("GITHUB_TOKEN")
+    return {**COMMIT_HEADERS, **({"Authorization": f"Bearer {token}"} if token else {})}
+
+
 def latest_commit(fetch_bytes):
-    sha = fetch_bytes(COMMIT_URL, headers=COMMIT_HEADERS).decode("ascii").strip()
+    sha = fetch_bytes(COMMIT_URL, headers=commit_headers()).decode("ascii").strip()
     if not SHA.match(sha):
         raise ValueError(f"unexpected commit id from GitHub: {sha[:60]!r}")
     return sha

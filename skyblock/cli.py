@@ -1,26 +1,66 @@
-"""Command line for version 2: skyblock update | check | collect | status"""
+"""Command line for version 2: skyblock update | check | collect | status | vault | heartbeat"""
 
 import argparse
 import json
 import sys
 import time
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 
 from . import check as checker
 from . import collect as collector
-from . import market, store
+from . import config, heartbeat, market, store, vault
 from . import update as updater
 
 
 def run_collect(db, args):
+    watched, problems = [], []
+    if args.settings:
+        _, watched, problems = config.load(args.settings)
     results = collector.collect(db, skytrack_items=args.skytrack, force=args.force)
+    latest = market.latest_snapshot_ms(db)
+    if watched and latest is not None:
+        # Watched items are resolved against the fresh prices, then their history fetched.
+        products = [row[0] for row in db.execute(
+            "SELECT product_id FROM book_summary WHERE snapshot_ms = ?", (latest,))]
+        resolved, more = updater.resolve_watched(db, watched, products)
+        problems += more
+        already = {item.strip().upper() for item in args.skytrack}
+        ids = [product for _, product in resolved if product and product not in already]
+        results += collector.collect(db, skytrack_items=ids, force=args.force, core=False)
     width = max(len(result.source) for result in results)
     for result in results:
         prefix = "" if result.ok else "FAILED: "
         print(f"{result.source:<{width}}  {prefix}{result.message}")
+    for problem in problems:
+        print(f"Warning: {problem}")
     # Everything else can run from stored data, but a run without fresh prices is a failure.
     return 0 if results[0].ok else 1
+
+
+def run_vault(args):
+    try:
+        key = vault.key_from_env()
+        if args.action == "pack":
+            size = vault.pack(args.db, args.file, key)
+            print(f"Packed {args.db.name} into {args.file.name} ({size / 1e6:.1f} MB)")
+        else:
+            size = vault.unpack(args.file, args.db, key)
+            print(f"Unpacked {args.file.name} into {args.db.name} ({size / 1e6:.1f} MB)")
+    except vault.VaultError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def run_heartbeat(args):
+    text = args.file.read_text(encoding="utf-8")
+    updated, changed = heartbeat.refresh(text, datetime.now(timezone.utc).date())
+    if changed:
+        args.file.write_text(updated, encoding="utf-8")
+    print("Heartbeat updated" if changed else "Heartbeat is less than a week old")
+    return 0
 
 
 def run_update(db, args):
@@ -110,6 +150,9 @@ def main(argv=None):
     collect = commands.add_parser("collect", help="fetch prices, items, mayor and recipes")
     collect.add_argument("--skytrack", nargs="+", default=[], metavar="PRODUCT_ID",
                          help="also fetch about 35 days of 5-minute price history for these items")
+    collect.add_argument("--settings", type=Path, metavar="FILE",
+                         help="also fetch history for the watched items in this settings file "
+                              "(settings.toml in the GitHub job)")
     collect.add_argument("--force", action="store_true",
                          help="refetch items, recipes and history even if they are fresh")
     collect.set_defaults(run=run_collect)
@@ -126,9 +169,27 @@ def main(argv=None):
     status = commands.add_parser("status", help="show what the database holds")
     status.set_defaults(run=run_status)
 
+    packer = commands.add_parser("vault", help="encrypt or decrypt the database file with the "
+                                               "key in DB_KEY (used by the GitHub job)")
+    packer.add_argument("action", choices=["pack", "unpack"],
+                        help="pack: --db into FILE; unpack: FILE into --db")
+    packer.add_argument("file", type=Path, help="the encrypted file")
+    packer.set_defaults(run=run_vault, needs_db=False)
+
+    beat = commands.add_parser("heartbeat", help="update the README's weekly heartbeat line "
+                                                 "(used by the GitHub job)")
+    beat.add_argument("file", type=Path, nargs="?", default=Path("README.md"))
+    beat.set_defaults(run=run_heartbeat, needs_db=False)
+
     args = parser.parse_args(argv)
     if args.command == "check" and args.quantity < 1:
         parser.error("--quantity must be at least 1")
+    if not getattr(args, "needs_db", True):
+        try:
+            return args.run(args)
+        except OSError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return 1
     try:
         with closing(store.connect(args.db)) as db:
             return args.run(db, args)

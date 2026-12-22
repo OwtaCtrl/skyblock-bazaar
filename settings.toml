@@ -1,0 +1,20 @@
+# Settings for the scheduled GitHub job and the website.
+#
+# Only list what differs from the defaults. Every key from the workbook's
+# Settings tab can be set here, for example:
+#   tax_rate = 0.01125
+#   order_slots = 21
+#   forge_slots = 7
+#   patient_min_profit = 1_000_000
+# A value that doesn't check out is reported in the job log, and the default is used.
+
+# About 35 days of 5-minute price history is fetched once a day for these
+# items, from Skytrack. Product IDs or names as on the Market tab.
+watched_items = [
+    "FLAWLESS_JADE_GEM", "PERFECT_JADE_GEM",
+    "FLAWLESS_SAPPHIRE_GEM", "PERFECT_SAPPHIRE_GEM",
+    "FLAWLESS_AMBER_GEM", "PERFECT_AMBER_GEM",
+    "FLAWLESS_AMETHYST_GEM", "PERFECT_AMETHYST_GEM",
+    "FLAWLESS_TOPAZ_GEM", "PERFECT_TOPAZ_GEM",
+    "FLAWLESS_RUBY_GEM", "PERFECT_RUBY_GEM",
+]

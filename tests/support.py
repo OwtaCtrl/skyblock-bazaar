@@ -62,7 +62,7 @@ class FakeNet:
     def fetch_bytes(self, url, headers=None):
         self._serve(url)
         if url == neu.COMMIT_URL:
-            assert headers == neu.COMMIT_HEADERS
+            assert headers["Accept"] == neu.COMMIT_HEADERS["Accept"]
             return f"{self.sha}\n".encode()
         if url == neu.ZIP_URL.format(sha=self.sha):
             return neu_zip(sha=self.sha)

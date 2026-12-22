@@ -18,13 +18,15 @@ Read first: `PLAN.md`, the agreed design, phases and settled decisions. Section 
   - The green highlight fill.
 - **Phase 5 is agreed (2026-12-22, PLAN.md section 11) and not started:** collection on GitHub Actions four times a day, the full database encrypted on a release, and a password-protected GitHub Pages website that replaces the workbook. Price alerts and positions moved to "Later".
 - **Accounts and this laptop's setup are in `LOCAL.md`,** which git ignores and is never pushed. Read it before any git or GitHub step. The repository will be public, so never put account names, email addresses or machine details into tracked files.
-- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Next: step 2, the collector job.
+- **Phase 5 progress:** the history was rewritten and the public repository created and pushed on 2026-12-22. `main` tracks `origin/main`. The secrets `SITE_PASSWORD` and `DB_KEY` are set on the repository, and full order books are kept for 14 days. Step 2, the collector job, is built: see PLAN.md and README "On GitHub". Next: step 3, the website.
+  - **The job is now the only writer of the database.** The local `skyblock.sqlite3` was the seed and is no longer updated. Never upload a local copy over the job's.
+  - **Before pushing,** run `git pull --rebase`: the job pushes a heartbeat commit once a week.
 - **History builds up over time.** Only a handful of items have Skytrack history: the 12 watched gems, plus a few fetched while testing `check`, which fetches it for the items it checks. Every other item gets one Hypixel sample per `update`, plus the imported 2026-12-14 sample. So most items have a 3-day and 7-day level from a single day, and their rows say "Only 1 of the last 7 days have price history". Volatility needs more days, so spikes can't be detected yet. Patient-flip exits rest on that one older day and today's offer. This improves with each daily run.
 
 ## Working rules (from the user)
 
 - Use only the project `.venv` (`.venv/bin/python`, `.venv/bin/skyblock`). Never run or touch the global Python.
-- Commit only when asked, on `main`. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. The old v1 workbooks in `outputs/` stay out of git (`outputs/` is ignored).
+- Commit and push to `main` at the end of each agreed build step once the tests pass, without asking (user decision 2026-12-22), then report what went out. New phases, history rewrites and anything touching secrets or visibility still need the user's OK. Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. The old v1 workbooks in `outputs/` stay out of git (`outputs/` is ignored).
 - No scheduled jobs on the user's own machines. Jobs hosted on GitHub are fine. Don't open the workbook automatically (`update --no-open`). The user plays on a Windows PC with LibreOffice and no Excel.
 - Plan first, then build. Avoid adding fixes on top of fixes. Keep the interface simple.
 - Don't assume what share of market flow the user captures. Show flow and competition, and let the user judge.

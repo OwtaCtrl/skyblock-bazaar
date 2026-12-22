@@ -109,6 +109,17 @@ class CliTest(unittest.TestCase):
         for text in ("Bazaar snapshots: 1", "Price history (skytrack)", "Recipes:", "Mayor:"):
             self.assertIn(text, output)
 
+    def test_collect_fetches_history_for_watched_items_in_a_settings_file(self):
+        settings_file = Path(self.folder.name) / "settings.toml"
+        settings_file.write_text('watched_items = ["enchanted diamond", "NO_SUCH_ITEM"]\n')
+        net = FakeNet()
+        code, output = self.run_cli("collect", "--settings", str(settings_file), net=net)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(net.count(skytrack.url("ENCHANTED_DIAMOND")), 1)
+        self.assertIn("Skytrack ENCHANTED_DIAMOND", output)
+        self.assertIn("Warning: Watched items:", output)
+        self.assertIn("NO_SUCH_ITEM", output)
+
     def test_collect_fails_without_fresh_prices(self):
         net = FakeNet()
         net.failures[hypixel.BAZAAR_URL] = OSError("offline")

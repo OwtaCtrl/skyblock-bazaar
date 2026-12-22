@@ -327,6 +327,18 @@ Each phase ends with something usable.
    4. **Settings on the page:** the Quick Forge switch and capital.
    5. **Live refresh:** the flip calculations in JavaScript, with the shared test cases.
 
+   *Step 1 done 2026-12-22:* the history was rewritten, the repository was created and pushed, both secrets were set, and order books are kept for 14 days.
+
+   *Step 2 done 2026-12-22:*
+   - `.github/workflows/collect.yml` runs at the four times above and by hand. Each run tests, restores, collects, saves and rotates the copies, and does the weekly heartbeat.
+   - New modules:
+     - `vault` packs the database with gzip and AES-256-GCM, checks its integrity on the way in and out, and refuses a wrong key or a damaged file.
+     - `config` reads `settings.toml`.
+     - `heartbeat` updates the README line.
+   - New commands: `collect --settings`, `vault pack|unpack` and `heartbeat`. The NEU commit check sends the job's token when one is set.
+   - The `database` release was seeded from the local database: 7.2 MB packed, 29.6 MB unpacked after compaction, identical table by table after a round trip.
+   - New dependency: `cryptography`, which step 3 also needs for the site's encryption.
+
    Afterwards, `update.bat` and the LibreOffice checks are retired. `update` and `check` still work locally for development, but daily use is the website only.
 
 6. **Later:**
